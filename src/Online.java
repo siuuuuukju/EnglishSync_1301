@@ -25,7 +25,7 @@ class Online {
     String request(String url, String body, String token, String accept, boolean cloud) throws Exception {
         HttpRequest.Builder b = HttpRequest.newBuilder(URI.create(url))
                 .timeout(Duration.ofSeconds(12))
-                .header("Accept", accept)
+                .header("Accept", cloud ? accept : "*/*")
                 .header("User-Agent", "curl/8.0");
         if (cloud) b.header("apikey", config.getProperty("supabase.key", "").trim());
         if (!token.isEmpty()) b.header("Authorization", "Bearer " + token);
