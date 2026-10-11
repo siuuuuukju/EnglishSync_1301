@@ -1,0 +1,61 @@
+id,unit,title,type,question,answer,explanation,core
+C2_V01,Lesson2,Teen-Designed Tech · 핵심 어휘,어휘,"다음 단어의 뜻을 고르세요.
+access",접근권,access의 의미는 '접근권'입니다.,*
+C2_V02,Lesson2,Teen-Designed Tech · 핵심 어휘,어휘,"다음 단어의 뜻을 고르세요.
+accuracy",정확도,accuracy의 의미는 '정확도'입니다.,*
+C2_V03,Lesson2,Teen-Designed Tech · 핵심 어휘,어휘,"다음 단어의 뜻을 고르세요.
+algorithm",알고리즘,algorithm의 의미는 '알고리즘'입니다.,*
+C2_V04,Lesson2,Teen-Designed Tech · 핵심 어휘,어휘,"다음 단어의 뜻을 고르세요.
+bounce",튀어 오르다,bounce의 의미는 '튀어 오르다'입니다.,*
+C2_V05,Lesson2,Teen-Designed Tech · 핵심 어휘,어휘,"다음 단어의 뜻을 고르세요.
+capture",포착하다,capture의 의미는 '포착하다'입니다.,*
+C2_V06,Lesson2,Teen-Designed Tech · 핵심 어휘,어휘,"다음 단어의 뜻을 고르세요.
+competition",대회,competition의 의미는 '대회'입니다.,*
+C2_V07,Lesson2,Teen-Designed Tech · 핵심 어휘,어휘,"다음 단어의 뜻을 고르세요.
+convey",전달하다,convey의 의미는 '전달하다'입니다.,*
+C2_V08,Lesson2,Teen-Designed Tech · 핵심 어휘,어휘,"다음 단어의 뜻을 고르세요.
+delay",지연,delay의 의미는 '지연'입니다.,*
+C2_V09,Lesson2,Teen-Designed Tech · 핵심 어휘,어휘,"다음 단어의 뜻을 고르세요.
+depth",깊이,depth의 의미는 '깊이'입니다.,
+C2_V10,Lesson2,Teen-Designed Tech · 핵심 어휘,어휘,"다음 단어의 뜻을 고르세요.
+device",장치,device의 의미는 '장치'입니다.,
+C2_V11,Lesson2,Teen-Designed Tech · 핵심 어휘,어휘,"다음 단어의 뜻을 고르세요.
+disability",장애,disability의 의미는 '장애'입니다.,
+C2_V12,Lesson2,Teen-Designed Tech · 핵심 어휘,어휘,"다음 단어의 뜻을 고르세요.
+enhance",향상시키다,enhance의 의미는 '향상시키다'입니다.,
+C2_V13,Lesson2,Teen-Designed Tech · 핵심 어휘,어휘,"다음 단어의 뜻을 고르세요.
+fingertip",손가락 끝,fingertip의 의미는 '손가락 끝'입니다.,
+C2_V14,Lesson2,Teen-Designed Tech · 핵심 어휘,어휘,"다음 단어의 뜻을 고르세요.
+healthcare",건강 관리,healthcare의 의미는 '건강 관리'입니다.,
+C2_V15,Lesson2,Teen-Designed Tech · 핵심 어휘,어휘,"다음 단어의 뜻을 고르세요.
+infrared",적외선,infrared의 의미는 '적외선'입니다.,
+C2_V16,Lesson2,Teen-Designed Tech · 핵심 어휘,어휘,"다음 단어의 뜻을 고르세요.
+navigate",길을 찾다,navigate의 의미는 '길을 찾다'입니다.,
+C2_V17,Lesson2,Teen-Designed Tech · 핵심 어휘,어휘,"다음 단어의 뜻을 고르세요.
+obstacle",장애물,obstacle의 의미는 '장애물'입니다.,
+C2_V18,Lesson2,Teen-Designed Tech · 핵심 어휘,어휘,"다음 단어의 뜻을 고르세요.
+reboot",재시작하다,reboot의 의미는 '재시작하다'입니다.,
+C2_V19,Lesson2,Teen-Designed Tech · 핵심 어휘,어휘,"다음 단어의 뜻을 고르세요.
+spatial",공간의,spatial의 의미는 '공간의'입니다.,
+C2_V20,Lesson2,Teen-Designed Tech · 핵심 어휘,어휘,"다음 단어의 뜻을 고르세요.
+translate",번역하다,translate의 의미는 '번역하다'입니다.,
+C2_P01,Lesson2,Teen-Designed Tech · 내용 이해,본문,기술을 활용해 모두가 시설을 더 편리하게 이용하도록 하는 목표는?,접근성 향상,접근성은 장애 유무와 관계없이 장소와 서비스를 이용할 수 있는 정도를 뜻합니다.,*
+C2_P02,Lesson2,Teen-Designed Tech · 내용 이해,본문,손끝으로 주변 물체의 위치를 확인하도록 돕는 장치가 주로 활용하는 감각은?,촉각,손으로 만져서 공간 정보를 얻는 원리를 묻습니다.,*
+C2_P03,Lesson2,Teen-Designed Tech · 내용 이해,본문,적외선 센서가 이동 보조 장치에서 하는 일로 가장 적절한 것은?,주변 장애물 감지,센서는 주변 환경의 물체를 탐지하는 역할을 합니다.,*
+C2_P04,Lesson2,Teen-Designed Tech · 내용 이해,본문,장애물의 높이에 따라 작은 돌기가 다르게 올라오는 이유는?,공간 정보를 촉각으로 전달하기 위해,촉각 신호의 높이 차이를 통해 공간 정보를 구분할 수 있습니다.,*
+C2_P05,Lesson2,Teen-Designed Tech · 내용 이해,본문,발명품을 여러 차례 시험하고 수정하는 과정에서 드러나는 태도는?,끈기 있는 문제 해결,시험과 개선을 반복하는 과정은 문제 해결의 중요한 단계입니다.,*
+C2_P06,Lesson2,Teen-Designed Tech · 내용 이해,본문,손동작을 인식해 글자로 바꾸는 앱의 주된 목적은?,의사소통 지원,수어 인식 기술은 다른 의사소통 방식 사이의 연결을 돕습니다.,
+C2_P07,Lesson2,Teen-Designed Tech · 내용 이해,본문,수어 번역 앱에서 카메라의 주된 역할은?,손의 움직임을 입력받기,카메라는 움직임 데이터를 받아 이후 인식 과정에 전달합니다.,
+C2_P08,Lesson2,Teen-Designed Tech · 내용 이해,본문,손동작을 분석한 뒤 알맞은 단어를 찾는 기술과 가장 관련 있는 것은?,패턴 인식,입력된 움직임의 특징을 분류해 의미를 찾는 과정입니다.,
+C2_P09,Lesson2,Teen-Designed Tech · 내용 이해,본문,서로 다른 두 발명 사례를 하나의 글에서 소개하는 이유는?,기술의 다양한 활용을 보여주기 위해,서로 다른 방식의 기술이 공통 목표에 기여함을 비교합니다.,
+C2_P10,Lesson2,Teen-Designed Tech · 내용 이해,본문,청소년의 발명 사례를 다룬 글의 핵심 메시지로 적절한 것은?,창의적인 기술로 불편을 줄일 수 있다,문제를 관찰하고 기술로 개선하는 주제에 집중한 문제입니다.,
+C2_G01,Lesson2,분사·관계대명사 what,문법,명사를 꾸미는 현재분사를 고르세요. The ____ student waved at us.,smiling,현재분사 -ing는 능동적이거나 진행 중인 동작을 나타내며 명사를 꾸밀 수 있습니다.,*
+C2_G02,Lesson2,분사·관계대명사 what,문법,명사를 꾸미는 과거분사를 고르세요. I found a ____ window.,broken,과거분사는 수동 또는 완료된 상태를 나타내며 명사를 꾸밀 수 있습니다.,*
+C2_G03,Lesson2,분사·관계대명사 what,문법,빈칸에 알맞은 분사를 고르세요. The girl ____ near the door is my sister.,standing,문 앞에 서 있는 소녀라는 능동의 의미이므로 standing이 알맞습니다.,*
+C2_G04,Lesson2,분사·관계대명사 what,문법,빈칸에 알맞은 분사를 고르세요. The letter ____ yesterday arrived today.,sent,편지는 보내진 대상이므로 과거분사 sent가 알맞습니다.,*
+C2_G05,Lesson2,분사·관계대명사 what,문법,관계대명사 what을 완성하세요. ____ he needs is more time.,What,what은 선행사를 포함하여 '...하는 것'이라는 의미의 명사절을 만듭니다.,*
+C2_G06,Lesson2,분사·관계대명사 what,문법,관계대명사 what을 완성하세요. I understand ____ you mean.,what,mean의 목적어 역할을 하는 명사절에는 what을 쓸 수 있습니다.,
+C2_G07,Lesson2,분사·관계대명사 what,문법,관계대명사 what을 완성하세요. This is ____ I wanted.,what,원하는 것을 의미하는 선행사 포함 관계대명사 what이 알맞습니다.,
+C2_G08,Lesson2,분사·관계대명사 what,문법,분사 형태를 고르세요. The ____ children played in the yard.,excited,아이들이 흥분을 느끼는 상태이므로 excited가 알맞습니다.,
+C2_G09,Lesson2,분사·관계대명사 what,문법,현재분사와 과거분사를 구별하세요. The movie was ____.,interesting,영화가 흥미를 유발하므로 interesting을 사용합니다.,
+C2_G10,Lesson2,분사·관계대명사 what,문법,관계대명사 what을 완성하세요. ____ matters most is kindness.,What,명사절 전체가 문장의 주어이므로 What이 알맞습니다.,
