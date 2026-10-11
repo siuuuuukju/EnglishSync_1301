@@ -41,12 +41,16 @@ class App extends JFrame {
         SwingUtilities.invokeLater(() -> scroll.getViewport().setViewPosition(new Point(0, 0)));
     }
     JPanel sidebar() {
-        JPanel side = Ui.column(Ui.label("English Sync", 21), Ui.label(profile.dday(), 31));
-        side.setOpaque(true); side.setBackground(Color.WHITE); side.setBorder(new javax.swing.border.EmptyBorder(24, 16, 16, 16));
-        side.setPreferredSize(new Dimension(205, 700));
+        JPanel dday = Ui.card(Ui.label(profile.dday(), 35), Ui.text("시험까지\\n" + profile.get("mode")));
+        dday.setBackground(new Color(60, 91, 178));
+        for (Component c : dday.getComponents()) if (c instanceof JLabel) c.setForeground(Color.WHITE);
+        JPanel side = Ui.column(dday);
+        side.setOpaque(true); side.setBackground(new Color(242, 243, 247)); side.setBorder(new javax.swing.border.EmptyBorder(24, 18, 16, 18));
+        side.setPreferredSize(new Dimension(225, 700));
         List<Question> all = catalog.selected(profile, ""); Map<String, String[]> progress = db.progress(user);
         int done = 0; for (Question q : all) if (solved(progress, q)) done++;
         Ui.add(side, Ui.bar(done, all.size()));
+        Ui.add(side, Ui.text("전체 진행률 " + (all.isEmpty() ? 0 : done * 100 / all.size()) + "%"));
         Ui.add(side, Ui.button("대시보드", () -> go(this::dashboard)));
         for (String type : TYPES) Ui.add(side, Ui.button(type + " 학습", () -> go(() -> study(type))));
         Ui.add(side, Ui.button("오답노트", () -> go(() -> mistakes("전체"))));
@@ -136,23 +140,27 @@ class App extends JFrame {
     }
     void dashboard() throws Exception {
         if (profile.days() < 0) { days(Profile.unpack(profile.pack()), true); return; }
-        JPanel p = Ui.page("안녕하세요, " + user + "님", context());
-        Ui.add(p, Ui.card(Ui.label(profile.dday() + " · " + profile.get("mode"), 23), Ui.text(profile.days() == 0 ? "시험 당일이에요. 오늘은 아는 내용을 차분하게 확인해요. 응원할게요!" : "아래 목표를 순서대로 끝내고, 오답을 한 번 더 확인해 보세요.")));
+        JPanel p = Ui.page(user + "님, 안녕하세요! 오늘도 화이팅하세요", profile.get("mode") + " · " + context());
+        Ui.add(p, Ui.text(profile.days() == 0 ? "시험 당일이에요. 오늘은 아는 내용을 차분하게 확인해요." : "오늘 목표를 순서대로 진행해보세요."));
         Map<String, String[]> progress = db.progress(user); JPanel steps = Ui.column(); JPanel cards = new JPanel(new GridLayout(1, 3, 12, 0)); cards.setOpaque(false);
         for (String type : TYPES) {
             List<Question> list = catalog.selected(profile, type); int done = 0, today = 0, goal = profile.target(type, list.size());
             for (Question q : list) if (solved(progress, q)) { done++; if (progress.get(q.id)[2].equals(LocalDate.now().toString())) today++; }
             boolean complete = !list.isEmpty() && (today >= goal || done == list.size());
-            Ui.add(steps, Ui.button(type + " " + goal + "문제" + (complete ? "   ✓ 완료" : ""), () -> study(type)));
-            cards.add(Ui.card(Ui.label(type + " 퀴즈", 18), Ui.bar(done, list.size()), new JLabel("오늘 정답 " + today + " / 목표 " + goal), Ui.button(complete ? "다시 하기" : "시작하기", () -> study(type))));
+            Ui.add(steps, Ui.button((steps.getComponentCount() / 2 + 1) + "  " + type + " " + goal + "문제" + (complete ? "   ✓ 완료" : ""), () -> study(type)));
+            JPanel tile = Ui.card(Ui.label(type + " 퀴즈", 18), Ui.label(done + " / " + list.size(), 23), Ui.bar(done, list.size()), Ui.button(complete ? "다시 하기" : "시작하기", () -> study(type)));
+            tile.setBackground(type.equals("어휘") ? new Color(216, 233, 252) : type.equals("본문") ? new Color(218, 250, 230) : new Color(255, 232, 216));
+            cards.add(tile);
         }
         List<String[]> wrong = currentMistakes(); Ui.add(steps, Ui.button("오답 " + wrong.size() + "개 복습" + (wrong.isEmpty() ? " · 오답 없음" : ""), () -> mistakes("전체")));
         Ui.add(steps, Ui.button("실전 랭킹 테스트 15문제" + (scores.completedToday(user, profile.scope()) ? "   ✓ 완료" : ""), this::rankTest));
-        Ui.add(p, Ui.card(Ui.label("오늘의 맞춤 학습 순서", 19), steps)); Ui.add(p, cards);
+        Ui.add(p, Ui.card(Ui.label("오늘의 맞춤 학습 순서", 19), steps)); Ui.add(p, Ui.label("학습 콘텐츠", 19)); Ui.add(p, cards);
         int[] counts = counts(wrong); Catalog.Book book = catalog.book(profile.get("book"));
         String school = myRank(scores.local(profile, book, true), user), nation = myRank(scores.local(profile, book, false), user);
-        Ui.add(p, Ui.card(Ui.label("최근 오답 요약", 18), Ui.row(new Ui.Donut(counts), Ui.column(Ui.text("개념 미숙 " + counts[0] + " · 기초 암기 부족 " + counts[1] + " · 시간 초과 " + counts[2]), Ui.button("오답노트 열기", () -> mistakes("전체"))))));
-        Ui.add(p, Ui.card(Ui.label("라이벌 랭킹", 18), Ui.text("이 컴퓨터 기록: 우리 학교 " + school + " · 동일 출판사 " + nation + "\n온라인: " + rankPreview.getOrDefault(profile.scope(), "랭킹 보기에서 조회해 주세요.")), Ui.button("랭킹 보기", () -> rankings(null))));
+        JPanel summary = Ui.card(Ui.label("오답 요약  →", 18), Ui.row(new Ui.Donut(counts), Ui.column(Ui.text("개념 미숙 " + counts[0] + " · 기초 암기 부족 " + counts[1] + " · 시간 초과 " + counts[2]), Ui.button("오답노트 열기", () -> mistakes("전체")))));
+        JPanel rivals = Ui.card(Ui.label("라이벌 랭킹  →", 18), Ui.text("이 컴퓨터 기록: 우리 학교 " + school + " · 동일 출판사 " + nation + "\n온라인: " + rankPreview.getOrDefault(profile.scope(), "랭킹 보기에서 조회해 주세요.")), Ui.button("랭킹 보기", () -> rankings(null)));
+        summary.setBackground(new Color(255, 229, 230)); rivals.setBackground(new Color(222, 252, 232));
+        JPanel bottom = new JPanel(new GridLayout(1, 2, 14, 0)); bottom.setOpaque(false); bottom.add(summary); bottom.add(rivals); Ui.add(p, bottom);
         Ui.add(p, Ui.text("샘플출판사의 문제는 직접 만든 예제이며 실제 교과서 내용이 아닙니다.")); page(p, true);
     }
     static String myRank(List<String[]> rows, String id) { for (String[] r : rows) if (r[1].equals(id)) return r[0] + "위"; return "기록 없음"; }
