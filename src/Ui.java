@@ -7,7 +7,7 @@ import javax.swing.border.*;
 import javax.swing.text.*;
 
 class Ui {
-    static final Color BLUE = new Color(67, 84, 210), BG = new Color(245, 246, 251), INK = new Color(36, 43, 63);
+    static final Color BLUE = new Color(67, 84, 210), BG = new Color(246, 247, 251), INK = new Color(36, 43, 63);
     interface Action { void run() throws Exception; }
     static void attempt(Action action) { try { action.run(); } catch (Exception e) { error(e); } }
     static void error(Throwable e) {
@@ -41,14 +41,14 @@ class Ui {
     }
     static JPanel card(Component... items) {
         JPanel p = column(items); p.setOpaque(true); p.setBackground(Color.WHITE);
-        p.setBorder(new CompoundBorder(new LineBorder(new Color(223, 226, 237)), new EmptyBorder(16, 18, 6, 18)));
+        p.setBorder(new CompoundBorder(new LineBorder(new Color(223, 226, 237)), new EmptyBorder(19, 21, 9, 21)));
         p.setMaximumSize(new Dimension(Integer.MAX_VALUE, p.getPreferredSize().height)); return p;
     }
     static JPanel page(String title, String subtitle) {
         JPanel p = column(label(title, 25), text(subtitle)); p.setBorder(new EmptyBorder(24, 26, 18, 26)); p.setBackground(BG); p.setOpaque(true); return p;
     }
     static JButton button(String caption, Action action) {
-        JButton b = new JButton(caption); b.setFocusPainted(false); b.setMargin(new Insets(9, 14, 9, 14));
+        JButton b = new JButton(caption); b.setFocusPainted(false); b.setMargin(new Insets(9, 14, 9, 14)); b.setFont(b.getFont().deriveFont(13f)); b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         b.addActionListener(e -> attempt(action)); return b;
     }
     static JButton primary(String caption, Action action) {
@@ -72,7 +72,7 @@ class Ui {
         });
     }
     static <T> void work(JFrame owner, String message, Callable<T> task, Consumer<T> done) {
-        JDialog wait = new JDialog(owner, "처리 중", true); wait.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
+        JDialog wait = new JDialog(owner, "처리 중", false); wait.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
         wait.add(card(text(message))); wait.pack(); wait.setLocationRelativeTo(owner);
         new SwingWorker<T, Void>() {
             @Override protected T doInBackground() throws Exception { return task.call(); }
