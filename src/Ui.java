@@ -49,10 +49,12 @@ class Ui {
     }
     static JButton button(String caption, Action action) {
         JButton b = new JButton(caption); b.setFocusPainted(false); b.setMargin(new Insets(9, 14, 9, 14)); b.setFont(b.getFont().deriveFont(13f)); b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        b.setBorder(new CompoundBorder(new LineBorder(new Color(209, 214, 227)), new EmptyBorder(7, 12, 7, 12)));
         b.addActionListener(e -> attempt(action)); return b;
     }
     static JButton primary(String caption, Action action) {
-        JButton b = button(caption, action); b.setBackground(BLUE); b.setForeground(Color.WHITE); b.setOpaque(true); return b;
+        JButton b = button(caption, action); b.setBackground(BLUE); b.setForeground(Color.WHITE); b.setOpaque(true);
+        b.setBorder(new EmptyBorder(9, 15, 9, 15)); return b;
     }
     static JProgressBar bar(int value, int total) {
         JProgressBar bar = new JProgressBar(0, Math.max(1, total)); bar.setValue(value); bar.setForeground(BLUE);
