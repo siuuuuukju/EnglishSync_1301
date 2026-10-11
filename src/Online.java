@@ -58,35 +58,20 @@ class Online {
     static String field(Element e, String key) {
         NodeList list = e.getElementsByTagName(key); return list.getLength() == 0 ? "" : list.item(0).getTextContent();
     }
+    // 나이스 API에서 한 페이지씩 받아 학교/학사일정 데이터를 모은다.
     List<Element> neis(String service, String query) throws Exception {
         String key = config.getProperty("neis.key", "").trim();
-
-        if (key.isEmpty())
-            throw new IOException("나이스 인증키가 없습니다.");
-
-        String base = config.getProperty("neis.url",
-                "https://open.neis.go.kr/hub/");
-
+        if (key.isEmpty()) throw new IOException("나이스 인증키가 없습니다.");
+        String base = config.getProperty("neis.url", "https://open.neis.go.kr/hub/");
         if (!base.endsWith("/")) base += "/";
-
         List<Element> all = new ArrayList<>();
-
         for (int page = 1; page <= 10; page++) {
-            String url = base + service
-                    + "?KEY=" + enc(key)
-                    + "&Type=xml"
-                    + "&pIndex=" + page
-                    + "&pSize=100"
-                    + query;
-            List<Element> rows = xmlRows(
-                    request(url, null, "", "application/xml", false)
-            );
-
+            String url = base + service + "?KEY=" + enc(key) + "&Type=xml&pIndex=" + page
+                    + "&pSize=100" + query;
+            List<Element> rows = xmlRows(request(url, null, "", "application/xml", false));
             all.addAll(rows);
-
             if (rows.size() < 100) break;
         }
-
         return all;
     }
     List<String[]> schools(String name) throws Exception {
