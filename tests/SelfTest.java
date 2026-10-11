@@ -39,7 +39,7 @@ public class SelfTest {
         check(c.selected(p, "어휘").size() == 20, "20 vocabulary questions");
         check(c.selected(p, "본문").size() == 10, "10 passage questions");
         check(c.selected(p, "문법").size() == 10, "10 grammar questions");
-        int stars = 0; for (Question q : c.questions) if (q.star) stars++;
+        int stars = 0; for (Question q : c.questions) if (q.book.equals("sample_high1") && q.star) stars++;
         check(stars == 20, "20 starred questions");
         check(c.units("plan_example").isEmpty(), "registered book without data");
         p.putText("units", "Lesson1"); check(c.selected(p, "").size() == 20, "unit filtering");
