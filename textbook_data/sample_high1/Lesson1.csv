@@ -1,0 +1,41 @@
+id,unit,title,type,question,answer,explanation,core
+L1_V01,Lesson1,Small Steps at School,어휘,"다음 단어의 뜻을 고르세요.
+habit",습관,habit의 뜻은 '습관'입니다. 단어와 뜻을 함께 읽어 보세요.,*
+L1_V02,Lesson1,Small Steps at School,어휘,"다음 단어의 뜻을 고르세요.
+goal",목표,goal의 뜻은 '목표'입니다. 단어와 뜻을 함께 읽어 보세요.,*
+L1_V03,Lesson1,Small Steps at School,어휘,"다음 단어의 뜻을 고르세요.
+improve",향상시키다,improve의 뜻은 '향상시키다'입니다. 단어와 뜻을 함께 읽어 보세요.,*
+L1_V04,Lesson1,Small Steps at School,어휘,"다음 단어의 뜻을 고르세요.
+focus",집중하다,focus의 뜻은 '집중하다'입니다. 단어와 뜻을 함께 읽어 보세요.,*
+L1_V05,Lesson1,Small Steps at School,어휘,"다음 단어의 뜻을 고르세요.
+plan",계획,plan의 뜻은 '계획'입니다. 단어와 뜻을 함께 읽어 보세요.,*
+L1_V06,Lesson1,Small Steps at School,어휘,"다음 단어의 뜻을 고르세요.
+practice",연습하다,practice의 뜻은 '연습하다'입니다. 단어와 뜻을 함께 읽어 보세요.,
+L1_V07,Lesson1,Small Steps at School,어휘,"다음 단어의 뜻을 고르세요.
+effort",노력,effort의 뜻은 '노력'입니다. 단어와 뜻을 함께 읽어 보세요.,
+L1_V08,Lesson1,Small Steps at School,어휘,"다음 단어의 뜻을 고르세요.
+review",복습하다,review의 뜻은 '복습하다'입니다. 단어와 뜻을 함께 읽어 보세요.,
+L1_V09,Lesson1,Small Steps at School,어휘,"다음 단어의 뜻을 고르세요.
+achieve",달성하다,achieve의 뜻은 '달성하다'입니다. 단어와 뜻을 함께 읽어 보세요.,
+L1_V10,Lesson1,Small Steps at School,어휘,"다음 단어의 뜻을 고르세요.
+daily",매일의,daily의 뜻은 '매일의'입니다. 단어와 뜻을 함께 읽어 보세요.,
+L1_P01,Lesson1,Small Steps at School,본문,"Mina wanted a quiet place to read. She went to the school library after lunch.
+Mina read a book in the ____.",library,본문에서 읽으러 간 장소는 school library입니다.,*
+L1_P02,Lesson1,Small Steps at School,본문,"Jin writes one new word on a page every morning. He keeps all the pages in a notebook.
+Jin records new words in his ____.",notebook,새 단어를 기록하는 물건으로 notebook이 제시되어 있습니다.,*
+L1_P03,Lesson1,Small Steps at School,본문,"The reading club meets once a week. Its meeting is on Monday, not Friday.
+The club meets on ____.",Monday,모임은 Friday가 아니라 Monday에 열린다고 했습니다.,*
+L1_P04,Lesson1,Small Steps at School,본문,"During reading time, everyone put away their phones and stopped talking. The room became very quiet.
+The room was ____ during reading time.",quiet,말을 멈춘 방의 상태를 나타내는 형용사 quiet가 알맞습니다.,
+L1_P05,Lesson1,Small Steps at School,본문,"Jin did not understand the homework. His partner explained it again.
+Jin received ____ from his partner.",help,친구가 다시 설명해 준 행동은 도움(help)에 해당합니다.,
+L1_G01,Lesson1,Small Steps at School,문법,"현재 상태를 나타내는 문장을 완성하세요.
+This classroom ____ quiet now.",is,주어 This classroom은 단수이며 현재 상태이므로 is를 씁니다.,*
+L1_G02,Lesson1,Small Steps at School,문법,"현재 상태를 나타내는 문장을 완성하세요.
+My classmates ____ ready now.",are,주어 My classmates가 복수이므로 현재형 be동사 are가 알맞습니다.,*
+L1_G03,Lesson1,Small Steps at School,문법,"과거 상태를 나타내는 문장을 완성하세요.
+Our teacher ____ absent yesterday.",was,단수 주어 Our teacher와 과거 시점 yesterday에 맞는 be동사는 was입니다.,*
+L1_G04,Lesson1,Small Steps at School,문법,"과거 상태를 나타내는 문장을 완성하세요.
+The students ____ busy yesterday.",were,복수 주어 The students와 과거 시점 yesterday에 맞는 be동사는 were입니다.,
+L1_G05,Lesson1,Small Steps at School,문법,"현재의 소유를 나타내는 문장을 완성하세요.
+Mina ____ a new notebook.",has,소유를 나타내는 have는 주어가 3인칭 단수인 현재형에서 has가 됩니다.,

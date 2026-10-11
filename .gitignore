@@ -1,0 +1,7 @@
+.idea/
+target/
+*.class
+.DS_Store
+config.properties
+neis_key.txt
+local-data/

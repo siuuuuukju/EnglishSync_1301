@@ -1,0 +1,41 @@
+id,unit,title,type,question,answer,explanation,core
+L2_V01,Lesson2,A Greener School,어휘,"다음 단어의 뜻을 고르세요.
+protect",보호하다,protect의 뜻은 '보호하다'입니다. 단어와 뜻을 함께 읽어 보세요.,*
+L2_V02,Lesson2,A Greener School,어휘,"다음 단어의 뜻을 고르세요.
+recycle",재활용하다,recycle의 뜻은 '재활용하다'입니다. 단어와 뜻을 함께 읽어 보세요.,*
+L2_V03,Lesson2,A Greener School,어휘,"다음 단어의 뜻을 고르세요.
+reduce",줄이다,reduce의 뜻은 '줄이다'입니다. 단어와 뜻을 함께 읽어 보세요.,*
+L2_V04,Lesson2,A Greener School,어휘,"다음 단어의 뜻을 고르세요.
+reuse",재사용하다,reuse의 뜻은 '재사용하다'입니다. 단어와 뜻을 함께 읽어 보세요.,*
+L2_V05,Lesson2,A Greener School,어휘,"다음 단어의 뜻을 고르세요.
+environment",환경,environment의 뜻은 '환경'입니다. 단어와 뜻을 함께 읽어 보세요.,*
+L2_V06,Lesson2,A Greener School,어휘,"다음 단어의 뜻을 고르세요.
+waste",쓰레기,waste의 뜻은 '쓰레기'입니다. 단어와 뜻을 함께 읽어 보세요.,
+L2_V07,Lesson2,A Greener School,어휘,"다음 단어의 뜻을 고르세요.
+energy",에너지,energy의 뜻은 '에너지'입니다. 단어와 뜻을 함께 읽어 보세요.,
+L2_V08,Lesson2,A Greener School,어휘,"다음 단어의 뜻을 고르세요.
+planet",행성,planet의 뜻은 '행성'입니다. 단어와 뜻을 함께 읽어 보세요.,
+L2_V09,Lesson2,A Greener School,어휘,"다음 단어의 뜻을 고르세요.
+save",절약하다,save의 뜻은 '절약하다'입니다. 단어와 뜻을 함께 읽어 보세요.,
+L2_V10,Lesson2,A Greener School,어휘,"다음 단어의 뜻을 고르세요.
+nature",자연,nature의 뜻은 '자연'입니다. 단어와 뜻을 함께 읽어 보세요.,
+L2_P01,Lesson2,A Greener School,본문,"Sora used to buy a drink in a plastic cup. Now she carries a refillable bottle.
+Sora brings a ____ to reduce plastic waste.",bottle,일회용 컵 대신 가져오는 물건은 refillable bottle입니다.,*
+L2_P02,Lesson2,A Greener School,본문,"Our class planted two trees near the playground. The trees will provide shade as they grow.
+The class planted ____ for future shade.",trees,그늘을 만들기 위해 심은 것은 두 그루의 trees입니다.,*
+L2_P03,Lesson2,A Greener School,본문,"The last student checked the empty classroom. She turned off the lights to save electricity.
+She switched off the ____.",lights,전기를 아끼기 위해 끈 것은 lights입니다.,
+L2_P04,Lesson2,A Greener School,본문,"The park is only ten minutes away on foot. Instead of taking a car, we decided to walk.
+We chose to ____ to the park.",walk,자동차 대신 선택한 이동 방식은 걷기(walk)입니다.,
+L2_P05,Lesson2,A Greener School,본문,"After the event, students picked up every piece of litter. The playground was clean again.
+The students made the playground ____.",clean,쓰레기를 모두 주운 뒤 운동장은 clean한 상태가 되었습니다.,
+L2_G01,Lesson2,A Greener School,문법,"사람을 설명하는 주격 관계대명사를 고르세요.
+I know a student ____ helps in the library.",who,선행사가 사람인 a student이고 뒤 문장에서 주어 역할을 하므로 who가 알맞습니다.,*
+L2_G02,Lesson2,A Greener School,문법,"사물을 설명하는 관계대명사를 고르세요.
+This is the bottle ____ I bought yesterday.",which,선행사가 사물 the bottle이며 뒤 문장에서 bought의 목적어가 빠져 있어 which가 알맞습니다.,*
+L2_G03,Lesson2,A Greener School,문법,"장소를 설명하는 관계부사를 고르세요.
+This is the park ____ we play after school.",where,선행사가 장소 the park이고 뒤에 주어와 동사가 있는 절이 이어지므로 where가 알맞습니다.,
+L2_G04,Lesson2,A Greener School,문법,"소유 관계를 나타내는 관계대명사를 고르세요.
+I met a student ____ bag was made from recycled cloth.",whose,학생과 가방의 소유 관계를 연결하므로 whose bag으로 씁니다.,
+L2_G05,Lesson2,A Greener School,문법,"시간을 설명하는 관계부사를 고르세요.
+I remember the day ____ we planted a tree.",when,선행사가 시간 the day이고 뒤의 절을 시간 관계로 연결하므로 when이 알맞습니다.,

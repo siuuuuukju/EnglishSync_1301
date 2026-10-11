@@ -1,0 +1,250 @@
+import java.awt.*;
+import java.awt.event.*;
+import java.nio.file.Path;
+import java.time.*;
+import java.util.*;
+import java.util.List;
+import javax.swing.*;
+import javax.swing.table.*;
+
+class App extends JFrame {
+    final DB db;
+    final Catalog catalog;
+    final Scores scores;
+    final Online online;
+    String user = "";
+    Profile profile = new Profile();
+    QuizPanel quiz;
+    final Map<String, String> rankPreview = new HashMap<>();
+    static final String[] TYPES = {"어휘", "본문", "문법"};
+    App(Path root, DB db, Catalog catalog) throws Exception {
+        super("English Sync"); this.db = db; this.catalog = catalog;
+        scores = new Scores(root.resolve("local-data")); online = new Online(root);
+        setSize(1100, 810); setMinimumSize(new Dimension(970, 700)); setLocationRelativeTo(null);
+        setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
+        addWindowListener(new WindowAdapter() {
+            @Override public void windowClosing(WindowEvent e) { Ui.attempt(() -> go(() -> { db.close(); dispose(); })); }
+        });
+        login(false); setVisible(true);
+        String saved = db.autoLogin(); if (!saved.isEmpty()) enter(saved);
+    }
+    void go(Ui.Action action) throws Exception {
+        if (quiz != null && !quiz.finished && JOptionPane.showConfirmDialog(this,
+                "이미 푼 문제는 저장됩니다. 진행 중인 퀴즈를 나갈까요?", "학습 이동", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) return;
+        if (quiz != null) quiz.stop(); quiz = null; action.run();
+    }
+    void page(JPanel content, boolean nav) {
+        JPanel root = new JPanel(new BorderLayout()); root.setBackground(Ui.BG);
+        JScrollPane scroll = new JScrollPane(new Ui.View(content)); scroll.setBorder(null); scroll.getVerticalScrollBar().setUnitIncrement(18);
+        root.add(scroll, BorderLayout.CENTER); if (nav) root.add(sidebar(), BorderLayout.WEST);
+        setContentPane(root); revalidate(); repaint();
+        SwingUtilities.invokeLater(() -> scroll.getViewport().setViewPosition(new Point(0, 0)));
+    }
+    JPanel sidebar() {
+        JPanel side = Ui.column(Ui.label("English Sync", 21), Ui.label(profile.dday(), 31));
+        side.setOpaque(true); side.setBackground(Color.WHITE); side.setBorder(new javax.swing.border.EmptyBorder(24, 16, 16, 16));
+        side.setPreferredSize(new Dimension(205, 700));
+        List<Question> all = catalog.selected(profile, ""); Map<String, String[]> progress = db.progress(user);
+        int done = 0; for (Question q : all) if (solved(progress, q)) done++;
+        Ui.add(side, Ui.bar(done, all.size()));
+        Ui.add(side, Ui.button("대시보드", () -> go(this::dashboard)));
+        for (String type : TYPES) Ui.add(side, Ui.button(type + " 학습", () -> go(() -> study(type))));
+        Ui.add(side, Ui.button("오답노트", () -> go(() -> mistakes("전체"))));
+        Ui.add(side, Ui.button("실전 랭킹 테스트", () -> go(this::rankTest)));
+        Ui.add(side, Ui.button("랭킹 보기", () -> go(() -> rankings(null))));
+        Ui.add(side, Ui.button("모드 / 시험일 변경", () -> go(() -> days(Profile.unpack(profile.pack()), false))));
+        Ui.add(side, Ui.button("범위 설정 변경", () -> go(this::settings)));
+        Ui.add(side, Ui.button("로그아웃", () -> go(() -> { db.forget(user); user = ""; rankPreview.clear(); login(false); })));
+        return side;
+    }
+    void login(boolean join) {
+        JPanel page = Ui.page("English Sync", "시험까지 남은 시간에 맞춰, 오늘 공부할 영어를 정해요.");
+        JTextField id = new JTextField(23); JPasswordField password = new JPasswordField(23); JLabel warning = new JLabel(" ");
+        Ui.ascii(id, warning, 20); Ui.ascii(password, warning, 64);
+        JCheckBox remember = new JCheckBox("자동 로그인 (개인 PC에서만, 7일)"); JCheckBox show = new JCheckBox("비밀번호 보기");
+        char echo = password.getEchoChar(); show.addActionListener(e -> password.setEchoChar(show.isSelected() ? (char) 0 : echo));
+        JPanel form = Ui.card(Ui.label(join ? "회원가입" : "로그인", 23), Ui.label("아이디", 14), id, Ui.label("비밀번호", 14), password, show,
+                Ui.text("아이디: 영문·숫자 1~20자\n비밀번호: 영문과 숫자를 모두 포함한 4~64자"), warning);
+        if (!join) Ui.add(form, remember);
+        Ui.add(form, Ui.primary(join ? "가입하기" : "로그인", () -> {
+            String name = id.getText(); char[] pass = password.getPassword();
+            Ui.work(this, join ? "회원 정보를 저장하고 있어요." : "로그인 정보를 확인하고 있어요.", () -> {
+                try { if (join) db.join(name, pass); else db.login(name, pass, remember.isSelected()); return name; }
+                finally { Arrays.fill(pass, '\0'); }
+            }, result -> Ui.attempt(() -> {
+                if (join) { JOptionPane.showMessageDialog(this, "가입했습니다. 다시 로그인해 주세요."); login(false); }
+                else enter(result);
+            }));
+        }));
+        Ui.add(form, Ui.button(join ? "로그인으로 돌아가기" : "처음이라면 회원가입", () -> login(!join)));
+        Ui.add(page, form); Ui.add(page, Ui.text("회원·오답은 이 컴퓨터에 저장됩니다. 다른 PC와 계정 자체가 동기화되는 방식은 아닙니다.")); page(page, false);
+    }
+    void enter(String name) throws Exception {
+        user = name; profile = db.profile(user);
+        if (catalog.book(profile.get("book")) == null || catalog.selected(profile, "").isEmpty()) settings();
+        else if (profile.days() < 0) days(Profile.unpack(profile.pack()), true);
+        else dashboard();
+    }
+    void settings() throws Exception { page(new SettingsPanel(this, Profile.unpack(profile.pack())), false); }
+    void days(Profile draft, boolean fetch) {
+        JPanel p = Ui.page("시험일과 학습 모드", "STEP 2 / 2 · 남은 일수 또는 날짜를 입력하세요. 추천 모드는 직접 바꿀 수 있어요.");
+        JSpinner count = new JSpinner(new SpinnerNumberModel((int) Math.max(0, Math.min(10000, draft.days())), 0, 10000, 1));
+        JTextField date = new JTextField(LocalDate.now().plusDays((int) count.getValue()).toString(), 12);
+        JRadioButton full = new JRadioButton("전 범위 꼼꼼"), cram = new JRadioButton("핵심 벼락치기");
+        ButtonGroup group = new ButtonGroup(); group.add(full); group.add(cram); (draft.cram() ? cram : full).setSelected(true);
+        JLabel recommend = new JLabel(), source = new JLabel("학사일정은 시험 시작일입니다. 실제 영어 시험일을 확인해 주세요.");
+        JTextArea target = Ui.text(" "); target.setRows(3); target.setMaximumSize(new Dimension(Integer.MAX_VALUE, 72));
+        Runnable preview = () -> {
+            int d = (int) count.getValue(); draft.putText("exam", LocalDate.now().plusDays(d)); draft.putText("mode", cram.isSelected() ? "핵심 벼락치기" : "전 범위 꼼꼼");
+            recommend.setText("추천: " + (d <= 7 ? "핵심 벼락치기" : "전 범위 꼼꼼") + " · D-7 이하면 핵심 모드를 추천해요.");
+            StringJoiner goals = new StringJoiner(" · "); int seconds = 0;
+            for (String type : TYPES) { List<Question> list = catalog.selected(draft, type); int n = draft.target(type, list.size()); goals.add(type + " " + n + "문제"); if (!list.isEmpty()) seconds += n * list.get(0).limit(); }
+            target.setText("오늘 목표: " + goals + "\n풀이 제한시간 합계 약 " + (seconds + 59) / 60 + "분 + 해설·오답 복습 시간");
+        };
+        count.addChangeListener(e -> { int n = (int) count.getValue(); date.setText(LocalDate.now().plusDays(n).toString()); (n <= 7 ? cram : full).setSelected(true); preview.run(); });
+        Ui.Action useDate = () -> {
+            long d = java.time.temporal.ChronoUnit.DAYS.between(LocalDate.now(), LocalDate.parse(date.getText().trim()));
+            if (d < 0 || d > 10000) throw new IllegalArgumentException("시험일은 오늘부터 10,000일 이내로 입력하세요.");
+            count.setValue((int) d); preview.run();
+        };
+        date.addActionListener(e -> Ui.attempt(useDate)); full.addActionListener(e -> preview.run()); cram.addActionListener(e -> preview.run());
+        Ui.Action load = () -> Ui.work(this, "나이스 학사일정에서 다음 시험을 찾고 있어요.", () -> online.exam(draft), result -> Ui.attempt(() -> {
+            if (result == null) { source.setText("시험 일정이 없어요. 영어 시험일을 직접 입력하세요."); return; }
+            date.setText(result[0]); useDate.run(); source.setText("나이스: " + result[0] + " · " + result[1] + " (직접 수정 가능)");
+        }));
+        Ui.add(p, Ui.card(Ui.label("시험까지 남은 일수", 18), Ui.row(Ui.label("D -", 25), count, Ui.label("일", 16), date,
+                Ui.button("날짜 선택", () -> { LocalDate chosen = Ui.calendar(this, LocalDate.parse(draft.get("exam"))); if (chosen != null) { date.setText(chosen.toString()); useDate.run(); } }), Ui.button("날짜 적용", useDate)),
+                Ui.button("학사일정 불러오기", load), source));
+        Ui.add(p, Ui.card(recommend, full, Ui.text("시험 범위를 순서대로 학습해요. 유형별 전체 문제 수를 남은 일수로 나눠 오늘의 목표를 정해요."),
+                cram, Ui.text("CSV에서 * 표시한 문제를 먼저 풀어요. 하루 목표는 어휘 최대 10개, 본문·문법 각 5개예요."), target));
+        Ui.add(p, Ui.row(Ui.button("이전: 콘텐츠 설정", () -> page(new SettingsPanel(this, draft), false)), Ui.primary("이 모드로 학습 시작", () -> {
+            count.commitEdit(); useDate.run(); db.save(user, draft); profile = draft; rankPreview.clear(); dashboard();
+        }), Ui.button("취소", () -> { if (catalog.selected(profile, "").isEmpty()) login(false); else dashboard(); })));
+        preview.run(); page(p, false);
+        if (fetch && !draft.get("code").isEmpty() && !online.config.getProperty("neis.key", "").isBlank()) SwingUtilities.invokeLater(() -> Ui.attempt(load));
+    }
+    static boolean solved(Map<String, String[]> progress, Question q) { return progress.containsKey(q.id) && progress.get(q.id)[1].equals("1"); }
+    List<String[]> currentMistakes() {
+        Set<String> ids = new HashSet<>(); for (Question q : catalog.selected(profile, "")) ids.add(q.id);
+        List<String[]> result = new ArrayList<>();
+        for (String[] row : db.rows("SELECT qid,reason,seconds,average,chosen,choices FROM mistakes WHERE user=? ORDER BY rowid DESC", user)) if (ids.contains(row[0])) result.add(row);
+        return result;
+    }
+    String context() {
+        Catalog.Book b = catalog.book(profile.get("book"));
+        return profile.get("school") + " · " + profile.get("level") + " " + profile.get("grade") + "학년 · " + b.publisher + " (" + b.author + ") · " + profile.get("units").replace(";", ", ");
+    }
+    void dashboard() throws Exception {
+        if (profile.days() < 0) { days(Profile.unpack(profile.pack()), true); return; }
+        JPanel p = Ui.page("안녕하세요, " + user + "님", context());
+        Ui.add(p, Ui.card(Ui.label(profile.dday() + " · " + profile.get("mode"), 23), Ui.text(profile.days() == 0 ? "시험 당일이에요. 오늘은 아는 내용을 차분하게 확인해요. 응원할게요!" : "아래 목표를 순서대로 끝내고, 오답을 한 번 더 확인해 보세요.")));
+        Map<String, String[]> progress = db.progress(user); JPanel steps = Ui.column(); JPanel cards = new JPanel(new GridLayout(1, 3, 12, 0)); cards.setOpaque(false);
+        for (String type : TYPES) {
+            List<Question> list = catalog.selected(profile, type); int done = 0, today = 0, goal = profile.target(type, list.size());
+            for (Question q : list) if (solved(progress, q)) { done++; if (progress.get(q.id)[2].equals(LocalDate.now().toString())) today++; }
+            boolean complete = !list.isEmpty() && (today >= goal || done == list.size());
+            Ui.add(steps, Ui.button(type + " " + goal + "문제" + (complete ? "   ✓ 완료" : ""), () -> study(type)));
+            cards.add(Ui.card(Ui.label(type + " 퀴즈", 18), Ui.bar(done, list.size()), new JLabel("오늘 정답 " + today + " / 목표 " + goal), Ui.button(complete ? "다시 하기" : "시작하기", () -> study(type))));
+        }
+        List<String[]> wrong = currentMistakes(); Ui.add(steps, Ui.button("오답 " + wrong.size() + "개 복습" + (wrong.isEmpty() ? " · 오답 없음" : ""), () -> mistakes("전체")));
+        Ui.add(steps, Ui.button("실전 랭킹 테스트 15문제" + (scores.completedToday(user, profile.scope()) ? "   ✓ 완료" : ""), this::rankTest));
+        Ui.add(p, Ui.card(Ui.label("오늘의 맞춤 학습 순서", 19), steps)); Ui.add(p, cards);
+        int[] counts = counts(wrong); Catalog.Book book = catalog.book(profile.get("book"));
+        String school = myRank(scores.local(profile, book, true), user), nation = myRank(scores.local(profile, book, false), user);
+        Ui.add(p, Ui.card(Ui.label("최근 오답 요약", 18), Ui.row(new Ui.Donut(counts), Ui.column(Ui.text("개념 미숙 " + counts[0] + " · 기초 암기 부족 " + counts[1] + " · 시간 초과 " + counts[2]), Ui.button("오답노트 열기", () -> mistakes("전체"))))));
+        Ui.add(p, Ui.card(Ui.label("라이벌 랭킹", 18), Ui.text("이 컴퓨터 기록: 우리 학교 " + school + " · 동일 출판사 " + nation + "\n온라인: " + rankPreview.getOrDefault(profile.scope(), "랭킹 보기에서 조회해 주세요.")), Ui.button("랭킹 보기", () -> rankings(null))));
+        Ui.add(p, Ui.text("샘플출판사의 문제는 직접 만든 예제이며 실제 교과서 내용이 아닙니다.")); page(p, true);
+    }
+    static String myRank(List<String[]> rows, String id) { for (String[] r : rows) if (r[1].equals(id)) return r[0] + "위"; return "기록 없음"; }
+    static int[] counts(List<String[]> rows) {
+        int[] c = new int[3]; for (String[] r : rows) c[r[1].equals("개념 미숙") ? 0 : r[1].equals("기초 암기 부족") ? 1 : 2]++; return c;
+    }
+    void study(String type) {
+        List<Question> list = catalog.selected(profile, type); Map<String, String[]> progress = db.progress(user);
+        List<Question> pending = new ArrayList<>(); for (Question q : list) if (!solved(progress, q)) pending.add(q);
+        if (!pending.isEmpty()) list = pending;
+        if (profile.cram()) list.sort(Comparator.comparing(q -> !q.star));
+        if (list.isEmpty()) { JOptionPane.showMessageDialog(this, "이 범위에는 " + type + " 문제가 없습니다."); return; }
+        int goal = profile.target(type, catalog.selected(profile, type).size());
+        startQuiz(new ArrayList<>(list.subList(0, Math.min(goal, list.size()))), "학습", null);
+    }
+    void rankTest() {
+        List<Question> test = new ArrayList<>();
+        for (String type : TYPES) {
+            List<Question> list = catalog.selected(profile, type);
+            if (list.size() < 5) { JOptionPane.showMessageDialog(this, "랭킹 테스트에는 유형별 5문제씩 필요해요. " + type + " 문제는 현재 " + list.size() + "개입니다. 범위를 늘려 주세요."); return; }
+            Collections.shuffle(list); test.addAll(list.subList(0, 5));
+        }
+        Collections.shuffle(test); startQuiz(test, "랭킹", null);
+    }
+    void startQuiz(List<Question> list, String mode, List<String> fixedChoices) {
+        QuizPanel next = new QuizPanel(this, list, mode, fixedChoices); quiz = next; page(next, true); next.begin();
+    }
+    void finishQuiz(String mode, int correct, int total) throws Exception {
+        if (quiz != null) quiz.finished = true;
+        if (mode.equals("오답")) { quiz = null; mistakes("전체"); return; }
+        if (!mode.equals("랭킹")) {
+            quiz = null; JOptionPane.showMessageDialog(this, "학습 완료! " + total + "문제 중 " + correct + "문제 정답입니다.\n틀린 문제는 오답노트에서 다시 풀어 보세요."); dashboard(); return;
+        }
+        String[] old = scores.previous(user, profile.scope());
+        String[] result = scores.add(user, profile, catalog.book(profile.get("book")), correct, total);
+        String difference = old == null ? "첫 기록" : "이전 동일 범위 대비 " + String.format("%+d점", Integer.parseInt(result[9]) - Integer.parseInt(old[9]));
+        quiz = null; rankings(result[9] + "/100점 · 정답 " + correct + "/" + total + " · " + difference);
+    }
+    void mistakes(String filter) throws Exception {
+        JPanel p = Ui.page("오답노트", context()); List<String[]> all = currentMistakes(); int[] c = counts(all);
+        Ui.add(p, Ui.card(Ui.row(new Ui.Donut(c), Ui.text("총 " + all.size() + "개 · 개념 미숙 " + c[0] + " · 기초 암기 부족 " + c[1] + " · 시간 초과 " + c[2])),
+                Ui.text("풀이 시간에 따른 원인 추정입니다. 실제 원인과 다를 수 있어요. 평균은 같은 유형의 이전 응답을 기준으로 해요.")));
+        JPanel filters = Ui.row(); for (String s : new String[]{"전체", "개념 미숙", "기초 암기 부족", "시간 초과"}) filters.add(Ui.button(s, () -> mistakes(s))); Ui.add(p, filters);
+        Map<String, Question> map = new HashMap<>(); for (Question q : catalog.selected(profile, "")) map.put(q.id, q);
+        int shown = 0;
+        for (String[] r : all) {
+            if (!filter.equals("전체") && !r[1].equals(filter)) continue;
+            Question q = map.get(r[0]); shown++;
+            JTextArea explanation = Ui.text("정답: " + q.answer + "\n해설: " + q.explanation + "\n" + Question.advice(r[1])); explanation.setVisible(false);
+            JPanel card = Ui.card(Ui.label(q.unit + " · " + q.type + " · " + r[1], 16), Ui.text(q.text),
+                    Ui.text(String.format("내 답: %s · 풀이 %.1f초 / 이전 평균 %.1f초 / 제한 %d초", r[4].isEmpty() ? "미선택" : r[4], Double.parseDouble(r[2]), Double.parseDouble(r[3]), q.limit())));
+            JButton toggle = Ui.button("해설 보기", () -> {});
+            toggle.addActionListener(e -> { explanation.setVisible(!explanation.isVisible()); toggle.setText(explanation.isVisible() ? "해설 닫기" : "해설 보기"); card.setMaximumSize(new Dimension(Integer.MAX_VALUE, card.getPreferredSize().height)); card.revalidate(); p.revalidate(); p.repaint(); });
+            Ui.add(card, Ui.row(toggle, Ui.primary("다시 풀기", () -> startQuiz(Collections.singletonList(q), "오답", Arrays.asList(Csv.parse(r[5]).get(0)))))); Ui.add(card, explanation);
+            card.setMaximumSize(new Dimension(Integer.MAX_VALUE, card.getPreferredSize().height)); Ui.add(p, card);
+        }
+        if (shown == 0) Ui.add(p, Ui.card(Ui.text("이 분류에는 오답이 없어요. 맞힌 문제는 오답노트에서 자동으로 지워집니다."))); page(p, true);
+    }
+    JComponent rankTable(List<String[]> rows, String myId) {
+        DefaultTableModel model = new DefaultTableModel(new String[]{"순위", "이름", "점수"}, 0) { @Override public boolean isCellEditable(int r, int c) { return false; } };
+        for (String[] r : rows) model.addRow(new String[]{r[0] + "위", r[1].equals(myId) ? user + " (나)" : r[2], r[3] + "점"});
+        JTable table = new JTable(model); table.setRowHeight(37); table.setFillsViewportHeight(true);
+        table.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
+            @Override public Component getTableCellRendererComponent(JTable t, Object value, boolean selected, boolean focus, int r, int c) {
+                Component item = super.getTableCellRendererComponent(t, value, selected, focus, r, c);
+                item.setBackground(rows.get(r)[1].equals(myId) ? new Color(231, 235, 255) : Color.WHITE); item.setForeground(Ui.INK);
+                item.setFont(t.getFont().deriveFont(Integer.parseInt(rows.get(r)[0]) <= 3 ? Font.BOLD : Font.PLAIN)); return item;
+            }
+        });
+        JScrollPane scroll = new JScrollPane(table); scroll.setPreferredSize(new Dimension(700, 260)); return scroll;
+    }
+    void rankings(String result) throws Exception {
+        Catalog.Book book = catalog.book(profile.get("book")); JPanel p = Ui.page("라이벌 랭킹", "개인별 최고 점수 · 동점은 공동 순위 · 다른 사람의 아이디는 일부만 표시해요.");
+        if (result != null) Ui.add(p, Ui.card(Ui.label("실전 랭킹 테스트 결과", 18), Ui.label(result, 19)));
+        JLabel status = new JLabel("현재 표시: 이 컴퓨터에 저장된 기록만 (온라인 전체 순위 아님)"); JTabbedPane tabs = new JTabbedPane();
+        tabs.addTab("우리 학교 " + profile.get("grade") + "학년", rankTable(scores.local(profile, book, true), user));
+        tabs.addTab("전국 동일 출판사 " + profile.get("grade") + "학년", rankTable(scores.local(profile, book, false), user));
+        Ui.Action refresh = () -> Ui.work(this, "온라인 순위를 불러오고 있어요. 연결에 실패해도 로컬 기록은 남습니다.", () -> {
+            List<List<String[]>> both = new ArrayList<>(); both.add(online.ranking(db, user, profile, book, true)); both.add(online.ranking(db, user, profile, book, false)); return both;
+        }, both -> {
+            String id = db.rows("SELECT cloud_id FROM users WHERE id=?", user).get(0)[0];
+            tabs.setComponentAt(0, rankTable(both.get(0), id)); tabs.setComponentAt(1, rankTable(both.get(1), id));
+            status.setText("현재 표시: Supabase 온라인 기록 · 상위 50위와 내 순위");
+            rankPreview.put(profile.scope(), "우리 학교 " + myRank(both.get(0), id) + " · 동일 출판사 " + myRank(both.get(1), id));
+        });
+        long pending = 0; for (String[] r : scores.all()) if (r[1].equals(user) && r[13].isEmpty()) pending++;
+        Ui.add(p, status); Ui.add(p, tabs);
+        Ui.add(p, Ui.text("미전송 기록 " + pending + "개 · 업로드 전에는 온라인 랭킹에 반영되지 않습니다.\n수동 입력 학교는 이름이 같은 학교를 구분하지 못할 수 있어요. 실제 학교 검색을 권장합니다."));
+        Ui.add(p, Ui.row(Ui.button("온라인 순위 조회", refresh), Ui.primary("내 미전송 기록 업로드", () -> {
+            if (JOptionPane.showConfirmDialog(this, "익명 표시 아이디, 학교, 학년, 출판사, 시험 범위, 점수 기록을 Supabase로 보낼까요?\n실명과 비밀번호는 보내지 않습니다.", "온라인 랭킹 참여", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) return;
+            Ui.work(this, "미전송 점수를 저장하고 있어요.", () -> online.sync(db, scores, user), n -> Ui.attempt(() -> { JOptionPane.showMessageDialog(this, n + "개 기록을 전송했습니다."); refresh.run(); }));
+        })));
+        Ui.add(p, Ui.row(Ui.button("다시 도전하기", this::rankTest), Ui.primary("학습 마무리", this::dashboard))); page(p, true);
+    }
+}
