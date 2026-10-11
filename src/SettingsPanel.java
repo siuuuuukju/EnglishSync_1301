@@ -51,11 +51,19 @@ class SettingsPanel extends JPanel {
             public void changedUpdate(DocumentEvent e) { changed(); }
         });
         JPanel p = Ui.page("학습 콘텐츠 설정", "STEP 1 / 2 · 학교와 시험 범위를 선택하세요. CSV에 등록된 자료만 표시돼요.");
-        Ui.add(p, Ui.card(Ui.label("학교 이름", 16), Ui.row(school, Ui.button("학교 검색", this::search)), schoolInfo,
-                Ui.row(Ui.label("학교급", 14), level, Ui.label("학년", 14), grade)));
-        Ui.add(p, Ui.card(Ui.label("교과서 출판사", 16), publisher, Ui.label("저자", 16), author,
-                Ui.text("샘플출판사 / 직접 제작을 선택하면 예제 문제로 실행할 수 있어요.\n실제 교과서 문제는 CSV로 직접 추가해야 합니다.")));
-        Ui.add(p, Ui.label("학습 단원 (여러 개 선택 가능)", 17)); Ui.add(p, units); Ui.add(p, Ui.card(Ui.label("불러올 데이터 미리보기", 17), preview));
+        JPanel left = Ui.column(
+                Ui.card(Ui.label("학교 이름", 16), Ui.row(school, Ui.button("학교 검색", this::search)), schoolInfo,
+                        Ui.row(Ui.label("학교급", 14), level, Ui.label("학년", 14), grade)),
+                Ui.card(Ui.label("교과서 출판사", 16), publisher, Ui.label("저자", 16), author,
+                        Ui.text("샘플출판사 / 직접 제작을 선택하면 예제 문제로 실행할 수 있어요.\\n실제 교과서 문제는 CSV로 직접 추가해야 합니다.")),
+                Ui.card(Ui.label("학습 단원 (여러 개 선택 가능)", 17), units));
+        JPanel right = Ui.column(Ui.card(Ui.label("불러올 데이터 미리보기", 17), preview,
+                Ui.text("선택한 출판사와 단원의 어휘·본문·문법 문제를 미리 확인하세요.")));
+        JPanel content = new JPanel(new GridBagLayout()); content.setOpaque(false);
+        GridBagConstraints c = new GridBagConstraints(); c.gridy = 0; c.fill = GridBagConstraints.BOTH; c.anchor = GridBagConstraints.NORTH;
+        c.gridx = 0; c.weightx = 0.66; c.insets = new Insets(0, 0, 0, 14); content.add(left, c);
+        c.gridx = 1; c.weightx = 0.34; c.insets = new Insets(0, 0, 0, 0); content.add(right, c);
+        Ui.add(p, content);
         Ui.add(p, Ui.row(Ui.button("뒤로", () -> { if (app.catalog.selected(app.profile, "").isEmpty()) app.login(false); else app.dashboard(); }), next));
         add(p); publishers();
     }
