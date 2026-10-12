@@ -7,7 +7,7 @@ import java.util.*;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
 
-    // SQLite 연결과 회원·설정·진행률·오답의 네 테이블을 관리한다.
+    // SQLite DB 연결, 테이블 4개
 class DB implements AutoCloseable {
     private final Connection con;
     private final Path session;
@@ -21,14 +21,14 @@ class DB implements AutoCloseable {
         run("CREATE TABLE IF NOT EXISTS progress (user TEXT REFERENCES users(id), qid TEXT, type TEXT, done INTEGER, day TEXT, seconds REAL, attempts INTEGER, PRIMARY KEY(user,qid))");
         run("CREATE TABLE IF NOT EXISTS mistakes (user TEXT REFERENCES users(id), qid TEXT, reason TEXT, seconds REAL, average REAL, chosen TEXT, choices TEXT, PRIMARY KEY(user,qid))");
     }
-    // INSERT·UPDATE·DELETE 같은 SQL 명령을 실행한다.
+    // DB에 추가 / 수정 / 삭제
     synchronized void run(String sql, Object... values) {
         try (PreparedStatement st = con.prepareStatement(sql)) {
             for (int i = 0; i < values.length; i++) st.setObject(i + 1, values[i]);
             st.execute();
         } catch (SQLException e) { throw new IllegalStateException("DB 저장 오류: " + e.getMessage(), e); }
     }
-    // SELECT 결과를 문자열 배열 목록으로 반환한다.
+    // DB에서 데이터 조회
     synchronized List<String[]> rows(String sql, Object... values) {
         try (PreparedStatement st = con.prepareStatement(sql)) {
             for (int i = 0; i < values.length; i++) st.setObject(i + 1, values[i]);
@@ -43,34 +43,34 @@ class DB implements AutoCloseable {
             return rows;
         } catch (SQLException e) { throw new IllegalStateException("DB 조회 오류: " + e.getMessage(), e); }
     }
-    // 회원 아이디와 비밀번호가 입력 규칙에 맞는지 검사한다.
+    // 아이디랑 비밀번호 조건 확인
     static void validate(String id, char[] password) {
         if (!id.matches("[A-Za-z0-9]{1,20}")) throw new IllegalArgumentException("아이디는 영문·숫자 1~20자로 입력하세요. 한/영 키도 확인하세요.");
         if (!new String(password).matches("(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]{4,64}"))
             throw new IllegalArgumentException("비밀번호는 영문과 숫자를 모두 포함한 4~64자입니다. 기호와 한글은 사용할 수 없습니다.");
     }
-    // 보안용 무작위 토큰을 생성한다.
+    // 로그인용 랜덤 토큰 만들기
     static String randomToken() {
         byte[] bytes = new byte[32]; new SecureRandom().nextBytes(bytes);
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
-    // 비밀번호 원문 대신 검증용 해시를 계산한다.
+    // 비밀번호 해시 처리
     static String hash(char[] password, String salt) throws Exception {
         PBEKeySpec spec = new PBEKeySpec(password, Base64.getUrlDecoder().decode(salt), 600000, 256);
         try { return Base64.getEncoder().encodeToString(SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded()); }
         finally { spec.clearPassword(); }
     }
-    // 자동 로그인 토큰의 해시값을 계산한다.
+    // 자동 로그인 토큰 해시
     static String tokenHash(String token) throws Exception {
         return Base64.getEncoder().encodeToString(MessageDigest.getInstance("SHA-256").digest(token.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
     }
-    // 중복 아이디를 확인하고 새 회원을 저장한다.
+    // 회원가입 정보 저장
     void join(String id, char[] password) throws Exception {
         validate(id, password);
         if (!rows("SELECT id FROM users WHERE id=?", id).isEmpty()) throw new IllegalArgumentException("이미 사용 중인 아이디입니다.");
         String salt = randomToken(); run("INSERT INTO users(id,hash,salt) VALUES(?,?,?)", id, hash(password, salt), salt);
     }
-    // 저장된 비밀번호 해시와 비교해 로그인하고 자동 로그인을 설정한다.
+    // 비밀번호 확인 후 로그인
     void login(String id, char[] password, boolean remember) throws Exception {
         List<String[]> users = rows("SELECT hash,salt FROM users WHERE id=?", id);
         if (users.isEmpty() || !MessageDigest.isEqual(users.get(0)[0].getBytes(), hash(password, users.get(0)[1]).getBytes()))
@@ -84,7 +84,7 @@ class DB implements AutoCloseable {
             catch (UnsupportedOperationException ignored) { }
         }
     }
-    // 세션 파일과 DB의 토큰·만료 시간을 확인한다.
+    // 자동 로그인 확인
     String autoLogin() throws Exception {
         if (!Files.exists(session)) return "";
         List<String> lines = Files.readAllLines(session);
@@ -94,32 +94,32 @@ class DB implements AutoCloseable {
         }
         Files.deleteIfExists(session); return "";
     }
-    // 자동 로그인 정보를 지우고 로그아웃한다.
+    // 로그아웃 처리
     void forget(String user) throws IOException {
         run("UPDATE users SET token='',expires=0 WHERE id=?", user); Files.deleteIfExists(session);
     }
-    // 사용자별 저장된 학습 설정을 읽는다.
+    // 저장된 설정 불러오기
     Profile profile(String user) throws IOException {
         List<String[]> rows = rows("SELECT value FROM settings WHERE user=?", user);
         return rows.isEmpty() ? new Profile() : Profile.unpack(rows.get(0)[0]);
     }
-    // 학교·시험일·학습 모드 등의 설정을 저장한다.
+    // 학습 설정 저장
     void save(String user, Profile p) throws IOException {
         run("INSERT INTO settings VALUES(?,?) ON CONFLICT(user) DO UPDATE SET value=excluded.value", user, p.pack());
     }
-    // 사용자의 문제별 진행 상태를 읽는다.
+    // 문제별 진행 기록 불러오기
     Map<String, String[]> progress(String user) {
         Map<String, String[]> result = new HashMap<>();
         for (String[] row : rows("SELECT qid,done,day FROM progress WHERE user=?", user)) result.put(row[0], row);
         return result;
     }
-    // 같은 유형 문제의 평균 풀이 시간을 계산한다.
+    // 평균 풀이 시간 계산
     double average(String user, Question q) {
         String[] r = rows("SELECT COALESCE(SUM(seconds),0),COALESCE(SUM(attempts),0) FROM progress WHERE user=? AND type=?", user, q.type).get(0);
         return Double.parseDouble(r[1]) == 0 ? q.limit() / 2.0 : Double.parseDouble(r[0]) / Double.parseDouble(r[1]);
     }
-    // 정오답, 진행률, 오답노트는 한 트랜잭션으로 함께 저장한다.
-    // 정답 여부와 풀이 시간, 오답 기록을 하나의 트랜잭션으로 저장한다.
+    // 정오답이랑 오답노트 같이 저장
+    // 문제 풀이 결과 저장
     synchronized String answer(String user, Question q, String chosen, double seconds, double average, List<String> choices) throws SQLException {
         seconds = Math.max(0, Math.min(seconds, q.limit()));
         boolean correct = seconds < q.limit() && chosen.equals(q.answer);
