@@ -13,28 +13,28 @@ public class SelfTest {
         if (!value) throw new AssertionError(message);
         passed++; System.out.println("PASS " + message);
     }
-    static void fails(Ui.Action action, String message) throws Exception {
+    static void fails(Design.Action action, String message) throws Exception {
         boolean failed = false;
         try { action.run(); } catch (Exception e) { failed = true; }
         check(failed, message);
     }
-    static Profile profile() {
-        Profile p = new Profile(); p.putText("school", "테스트고등학교"); p.putText("book", "sample_high1");
+    static StudyProfile profile() {
+        StudyProfile p = new StudyProfile(); p.putText("school", "테스트고등학교"); p.putText("book", "sample_high1");
         p.putText("units", "Lesson1;Lesson2"); return p;
     }
     static void core(Path root) throws Exception {
-        check(Csv.parse("").isEmpty(), "empty CSV");
-        check(Csv.parse("\uFEFFa,b\r\n1,2\r\n").size() == 2, "BOM and CRLF");
+        check(CsvFile.parse("").isEmpty(), "empty CSV");
+        check(CsvFile.parse("\uFEFFa,b\r\n1,2\r\n").size() == 2, "BOM and CRLF");
         String[] cells = {"쉼표,예제", "큰\"따옴표", "여러\n줄", "", "한글", "\\"};
-        check(Arrays.equals(Csv.parse(Csv.line(cells)).get(0), cells), "CSV round trip with quotes/newlines/Unicode");
-        check(Csv.parse("a,b,").get(0).length == 3, "trailing empty CSV field");
-        check(Csv.parse("\n\r\na,b\n\n").size() == 1, "ignore empty CSV rows");
-        fails(() -> Csv.parse("\"unclosed"), "reject unclosed CSV quote");
-        fails(() -> Csv.parse("\"a\"x,b"), "reject text after closing CSV quote");
+        check(Arrays.equals(CsvFile.parse(CsvFile.line(cells)).get(0), cells), "CSV round trip with quotes/newlines/Unicode");
+        check(CsvFile.parse("a,b,").get(0).length == 3, "trailing empty CSV field");
+        check(CsvFile.parse("\n\r\na,b\n\n").size() == 1, "ignore empty CSV rows");
+        fails(() -> CsvFile.parse("\"unclosed"), "reject unclosed CSV quote");
+        fails(() -> CsvFile.parse("\"a\"x,b"), "reject text after closing CSV quote");
         Path temp = Files.createTempDirectory("englishsync-core-");
-        Csv.atomic(temp.resolve("save.txt"), "처음"); Csv.atomic(temp.resolve("save.txt"), "두 번째");
+        CsvFile.atomic(temp.resolve("save.txt"), "처음"); CsvFile.atomic(temp.resolve("save.txt"), "두 번째");
         check(Files.readString(temp.resolve("save.txt")).equals("두 번째"), "atomic file overwrite");
-        Catalog c = new Catalog(root); Profile p = profile();
+        TextbookManager c = new TextbookManager(root); StudyProfile p = profile();
         check(c.selected(p, "").size() == 40, "40 original sample questions");
         check(c.selected(p, "어휘").size() == 20, "20 vocabulary questions");
         check(c.selected(p, "본문").size() == 10, "10 passage questions");
@@ -73,20 +73,20 @@ public class SelfTest {
         check(p.target("어휘", 20) == 2 && p.target("문법", 10) == 1, "full-mode daily division");
         p.putText("exam", LocalDate.now()); check(p.target("어휘", 20) == 20, "no divide by zero on exam day");
         check(p.target("어휘", 0) == 0, "empty question type");
-        check(Profile.unpack(p.pack()).get("school").equals(p.get("school")), "profile Unicode serialization");
+        check(StudyProfile.unpack(p.pack()).get("school").equals(p.get("school")), "profile Unicode serialization");
         p.putText("exam", LocalDate.now().minusDays(1)); check(p.days() < 0, "expired exam detection");
         check(p.schoolKey().equals("manual:테스트고등학교"), "manual school grouping");
         p.putText("office", "B10"); p.putText("code", "123"); check(p.schoolKey().equals("B10:123"), "verified school grouping");
-        DB.validate("user1", "abcd123".toCharArray()); check(true, "valid membership fields");
-        fails(() -> DB.validate("한글", "abcd123".toCharArray()), "reject non-ASCII user ID");
-        fails(() -> DB.validate("user1", "abcd".toCharArray()), "password must contain a digit");
-        fails(() -> DB.validate("user1", "1234".toCharArray()), "password must contain a letter");
-        fails(() -> DB.validate("user1", "a1".toCharArray()), "password minimum length");
-        String salt = DB.randomToken(), hash = DB.hash("abcd123".toCharArray(), salt);
-        check(hash.equals(DB.hash("abcd123".toCharArray(), salt)), "password hash verification");
-        check(!hash.equals(DB.hash("abcd123".toCharArray(), DB.randomToken())), "independent password salts");
-        check(!DB.randomToken().equals(DB.randomToken()), "random auto-login tokens");
-        Scores scores = new Scores(temp); p = profile(); Catalog.Book book = c.book("sample_high1");
+        Database.validate("user1", "abcd123".toCharArray()); check(true, "valid membership fields");
+        fails(() -> Database.validate("한글", "abcd123".toCharArray()), "reject non-ASCII user ID");
+        fails(() -> Database.validate("user1", "abcd".toCharArray()), "password must contain a digit");
+        fails(() -> Database.validate("user1", "1234".toCharArray()), "password must contain a letter");
+        fails(() -> Database.validate("user1", "a1".toCharArray()), "password minimum length");
+        String salt = Database.randomToken(), hash = Database.hash("abcd123".toCharArray(), salt);
+        check(hash.equals(Database.hash("abcd123".toCharArray(), salt)), "password hash verification");
+        check(!hash.equals(Database.hash("abcd123".toCharArray(), Database.randomToken())), "independent password salts");
+        check(!Database.randomToken().equals(Database.randomToken()), "random auto-login tokens");
+        ScoreManager scores = new ScoreManager(temp); p = profile(); TextbookManager.Book book = c.book("sample_high1");
         check(scores.add("user1", p, book, 13, 15)[9].equals("86"), "ranking score uses integer truncation");
         scores.add("user1", p, book, 15, 15); scores.add("user2", p, book, 15, 15); scores.add("user3", p, book, 12, 15);
         List<String[]> ranks = scores.local(p, book, true);
@@ -94,25 +94,25 @@ public class SelfTest {
         check(ranks.get(0)[0].equals("1") && ranks.get(1)[0].equals("1") && ranks.get(2)[0].equals("3"), "competition ranks with ties");
         check(scores.previous("user1", p.scope())[9].equals("100"), "previous score in same scope");
         check(scores.completedToday("user1", p.scope()), "ranking stage completion today");
-        check(new Scores(temp).all().size() == 4, "scores persist across new instances");
-        check(Scores.mask("user1").equals("u***"), "mask other users");
-        Profile other = Profile.unpack(p.pack()); other.putText("grade", "2");
+        check(new ScoreManager(temp).all().size() == 4, "scores persist across new instances");
+        check(ScoreManager.mask("user1").equals("u***"), "mask other users");
+        StudyProfile other = StudyProfile.unpack(p.pack()); other.putText("grade", "2");
         check(scores.local(other, book, true).isEmpty(), "ranking grade separation");
-        other = Profile.unpack(p.pack()); other.putText("school", "다른고등학교");
+        other = StudyProfile.unpack(p.pack()); other.putText("school", "다른고등학교");
         check(scores.local(other, book, true).isEmpty(), "school ranking filtering");
         check(scores.local(other, book, false).size() == 3, "publisher ranking across schools");
-        String json = Online.json("name", "쉼표,\"\n\\", "score", 86);
+        String json = OnlineService.json("name", "쉼표,\"\n\\", "score", 86);
         check(json.equals("{\"name\":\"쉼표,\\\"\\u000a\\\\\",\"score\":86}"), "JSON request escaping");
-        check(Online.tokenField("{\"access_token\":\"abc.def-ghi_12\"}", "access_token").equals("abc.def-ghi_12"), "auth token field extraction");
-        fails(() -> Online.tokenField("{}", "access_token"), "missing token rejected");
-        check(Online.xmlRows("<RESULT><CODE>INFO-200</CODE></RESULT>").isEmpty(), "NEIS no-data response");
-        fails(() -> Online.xmlRows("<RESULT><CODE>ERROR-300</CODE></RESULT>"), "NEIS error response");
+        check(OnlineService.tokenField("{\"access_token\":\"abc.def-ghi_12\"}", "access_token").equals("abc.def-ghi_12"), "auth token field extraction");
+        fails(() -> OnlineService.tokenField("{}", "access_token"), "missing token rejected");
+        check(OnlineService.xmlRows("<RESULT><CODE>INFO-200</CODE></RESULT>").isEmpty(), "NEIS no-data response");
+        fails(() -> OnlineService.xmlRows("<RESULT><CODE>ERROR-300</CODE></RESULT>"), "NEIS error response");
         String date = LocalDate.now().plusDays(3).format(java.time.format.DateTimeFormatter.BASIC_ISO_DATE);
         String xml = "<SchoolSchedule><row><EVENT_NM>중간고사</EVENT_NM><AA_YMD>" + date + "</AA_YMD><ONE_GRADE_EVENT_YN>Y</ONE_GRADE_EVENT_YN><TW_GRADE_EVENT_YN>N</TW_GRADE_EVENT_YN></row></SchoolSchedule>";
-        check(Online.nearestExam(Online.xmlRows(xml), 1, LocalDate.now())[0].equals(LocalDate.now().plusDays(3).toString()), "nearest future exam");
-        check(Online.nearestExam(Online.xmlRows(xml), 2, LocalDate.now()) == null, "NEIS grade-specific exclusion");
-        check(Online.nearestExam(Online.xmlRows(xml), 1, LocalDate.now().plusDays(4)) == null, "exclude past exams");
-        Online api = new Online(temp); check(!api.ready(), "local use without online configuration");
+        check(OnlineService.nearestExam(OnlineService.xmlRows(xml), 1, LocalDate.now())[0].equals(LocalDate.now().plusDays(3).function toString() { [native code] }()), "nearest future exam");
+        check(OnlineService.nearestExam(OnlineService.xmlRows(xml), 2, LocalDate.now()) == null, "NEIS grade-specific exclusion");
+        check(OnlineService.nearestExam(OnlineService.xmlRows(xml), 1, LocalDate.now().plusDays(4)) == null, "exclude past exams");
+        OnlineService api = new OnlineService(temp); check(!api.ready(), "local use without online configuration");
         fails(() -> api.cloudUrl(), "missing cloud configuration message");
         fails(() -> api.schools("미림"), "missing NEIS key message");
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
@@ -127,8 +127,8 @@ public class SelfTest {
         } finally { server.stop(0); }
     }
     static void database(Path root) throws Exception {
-        Path data = Files.createTempDirectory("englishsync-db-"); Catalog c = new Catalog(root); Question q = c.selected(profile(), "어휘").get(0);
-        try (DB db = new DB(data)) {
+        Path data = Files.createTempDirectory("englishsync-db-"); TextbookManager c = new TextbookManager(root); Question q = c.selected(profile(), "어휘").get(0);
+        try (Database db = new Database(data)) {
             check(db.rows("SELECT name FROM sqlite_master WHERE type='table'").size() == 4, "four SQLite tables");
             db.join("user1", "abcd123".toCharArray()); db.join("user2", "abcd123".toCharArray());
             fails(() -> db.join("user1", "abcd123".toCharArray()), "duplicate membership ID");
@@ -146,16 +146,16 @@ public class SelfTest {
             check(db.average("user1", q) == 6.5, "exclude timeouts from mean");
             check(db.answer("user1", q, q.answer, 1, db.average("user1", q), options).isEmpty(), "correct retry");
             check(db.rows("SELECT qid FROM mistakes WHERE user=?", "user1").isEmpty(), "remove corrected mistake");
-            check(App.solved(db.progress("user1"), q), "mastery saved");
+            check(MainWindow.solved(db.progress("user1"), q), "mastery saved");
             check(db.progress("user2").isEmpty(), "separate user progress");
             db.run("CREATE TRIGGER fail_mistake BEFORE INSERT ON mistakes BEGIN SELECT RAISE(ABORT,'test save failure'); END");
             fails(() -> db.answer("user1", q, "wrong", 1, 2, options), "simulated save failure");
-            check(App.solved(db.progress("user1"), q), "transaction rollback restores mastery");
+            check(MainWindow.solved(db.progress("user1"), q), "transaction rollback restores mastery");
             db.run("DROP TRIGGER fail_mistake");
             db.run("UPDATE users SET expires=0 WHERE id=?", "user1"); check(db.autoLogin().isEmpty(), "expired session rejected");
         }
-        try (DB db = new DB(data)) {
-            check(App.solved(db.progress("user1"), q), "progress persists after reopening DB");
+        try (Database db = new Database(data)) {
+            check(MainWindow.solved(db.progress("user1"), q), "progress persists after reopening DB");
             check(db.profile("user1").scope().equals(profile().scope()), "settings persist after reopening DB");
             db.forget("user1"); check(db.autoLogin().isEmpty(), "logout clears automatic login");
         }

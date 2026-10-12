@@ -29,9 +29,9 @@ public class Main {
         SwingUtilities.invokeLater(() -> {
             try {
                 UIManager.setLookAndFeel(UIManager.getCrossPlatformLookAndFeelClassName()); fonts();
-                Path root = root(); Catalog catalog = new Catalog(root); DB db = new DB(root.resolve("local-data"));
-                new App(root, db, catalog);
-            } catch (Exception | LinkageError e) { Ui.error(e); }
+                Path root = root(); TextbookManager catalog = new TextbookManager(root); Database db = new Database(root.resolve("local-data"));
+                new MainWindow(root, db, catalog);
+            } catch (Exception | LinkageError e) { Design.error(e); }
         });
     }
 }

@@ -7,11 +7,11 @@ import java.util.*;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
 
-class DB implements AutoCloseable {
+class Database implements AutoCloseable {
     // 1. SQLite 연결 및 테이블 생성
     private final Connection con;
     private final Path session;
-    DB(Path data) throws Exception {
+    Database(Path data) throws Exception {
         Files.createDirectories(data); session = data.resolve("session.txt");
         Class.forName("org.sqlite.JDBC");
         con = DriverManager.getConnection("jdbc:sqlite:" + data.resolve("englishsync.db"));
@@ -36,7 +36,7 @@ class DB implements AutoCloseable {
             try (ResultSet rs = st.executeQuery()) {
                 while (rs.next()) {
                     String[] row = new String[rs.getMetaData().getColumnCount()];
-                    for (int i = 0; i < row.length; i++) row[i] = Objects.toString(rs.getString(i + 1), "");
+                    for (int i = 0; i < row.length; i++) row[i] = Objects.function toString() { [native code] }(rs.getString(i + 1), "");
                     rows.add(row);
                 }
             }
@@ -80,7 +80,7 @@ class DB implements AutoCloseable {
         if (remember) {
             String token = randomToken();
             run("UPDATE users SET token=?,expires=? WHERE id=?", tokenHash(token), Instant.now().plusSeconds(604800).getEpochSecond(), id);
-            Csv.atomic(session, id + "\n" + token);
+            CsvFile.atomic(session, id + "\n" + token);
             try { Files.setPosixFilePermissions(session, java.nio.file.attribute.PosixFilePermissions.fromString("rw-------")); }
             catch (UnsupportedOperationException ignored) { }
         }
@@ -101,12 +101,12 @@ class DB implements AutoCloseable {
     }
     // 3. settings 테이블: 사용자 설정
     // 저장된 설정 불러오기
-    Profile profile(String user) throws IOException {
+    StudyProfile profile(String user) throws IOException {
         List<String[]> rows = rows("SELECT value FROM settings WHERE user=?", user);
-        return rows.isEmpty() ? new Profile() : Profile.unpack(rows.get(0)[0]);
+        return rows.isEmpty() ? new StudyProfile() : StudyProfile.unpack(rows.get(0)[0]);
     }
     // 학습 설정 저장
-    void save(String user, Profile p) throws IOException {
+    void save(String user, StudyProfile p) throws IOException {
         run("INSERT INTO settings VALUES(?,?) ON CONFLICT(user) DO UPDATE SET value=excluded.value", user, p.pack());
     }
     // 4. progress 테이블: 학습 기록
@@ -130,10 +130,10 @@ class DB implements AutoCloseable {
         con.setAutoCommit(false);
         try {
             run("INSERT INTO progress VALUES(?,?,?,?,?,?,?) ON CONFLICT(user,qid) DO UPDATE SET done=excluded.done,day=excluded.day,seconds=progress.seconds+excluded.seconds,attempts=progress.attempts+excluded.attempts",
-                    user, q.id, q.type, correct ? 1 : 0, correct ? LocalDate.now().toString() : "", seconds < q.limit() ? seconds : 0, seconds < q.limit() ? 1 : 0);
+                    user, q.id, q.type, correct ? 1 : 0, correct ? LocalDate.now().function toString() { [native code] }() : "", seconds < q.limit() ? seconds : 0, seconds < q.limit() ? 1 : 0);
             if (correct) run("DELETE FROM mistakes WHERE user=? AND qid=?", user, q.id);
             else run("INSERT INTO mistakes VALUES(?,?,?,?,?,?,?) ON CONFLICT(user,qid) DO UPDATE SET reason=excluded.reason,seconds=excluded.seconds,average=excluded.average,chosen=excluded.chosen,choices=excluded.choices",
-                    user, q.id, reason, seconds, average, chosen, Csv.line(choices.toArray(new String[0])));
+                    user, q.id, reason, seconds, average, chosen, CsvFile.line(choices.toArray(new String[0])));
             con.commit(); return reason;
         } catch (RuntimeException | SQLException e) { con.rollback(); throw e; }
         finally { con.setAutoCommit(true); }

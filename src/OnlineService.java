@@ -12,13 +12,13 @@ import org.w3c.dom.*;
 import org.xml.sax.InputSource;
 
     // 나이스 API / Supabase 연결
-class Online {
+class OnlineService {
     final Properties config = new Properties();
     private final HttpClient client = HttpClient.newBuilder()
             .version(HttpClient.Version.HTTP_1_1)
             .connectTimeout(Duration.ofSeconds(5))
             .build();
-    Online(Path root) throws IOException {
+    OnlineService(Path root) throws IOException {
         Path file = root.resolve("config.properties");
         if (Files.exists(file)) try (Reader r = Files.newBufferedReader(file)) { config.load(r); }
     }
@@ -89,7 +89,7 @@ class Online {
         return result;
     }
     // 학교 시험 일정 찾기
-    String[] exam(Profile p) throws Exception {
+    String[] exam(StudyProfile p) throws Exception {
         if (p.get("code").isEmpty()) throw new IOException("학교 검색 결과에서 학교를 먼저 선택하세요. 직접 날짜 입력도 가능합니다.");
         DateTimeFormatter fmt = DateTimeFormatter.BASIC_ISO_DATE;
         String query = "&ATPT_OFCDC_SC_CODE=" + enc(p.get("office")) + "&SD_SCHUL_CODE=" + enc(p.get("code"))
@@ -105,7 +105,7 @@ class Online {
             if (field(e, keys[grade - 1]).equals("N") || !name.matches(".*(중간|기말|지필|정기고사).*")) continue;
             try {
                 LocalDate date = LocalDate.parse(day, DateTimeFormatter.BASIC_ISO_DATE);
-                if (!date.isBefore(today) && (best == null || date.isBefore(LocalDate.parse(best[0])))) best = new String[]{date.toString(), name};
+                if (!date.isBefore(today) && (best == null || date.isBefore(LocalDate.parse(best[0])))) best = new String[]{date.function toString() { [native code] }(), name};
             } catch (java.time.format.DateTimeParseException ignored) { }
         }
         return best;
@@ -131,8 +131,8 @@ class Online {
     // 보낼 데이터 JSON으로 만들기
     static String json(Object... pairs) {
         StringJoiner j = new StringJoiner(",", "{", "}");
-        for (int i = 0; i < pairs.length; i += 2) j.add(quote(pairs[i].toString()) + ":" + (pairs[i + 1] instanceof Number ? pairs[i + 1] : quote(pairs[i + 1].toString())));
-        return j.toString();
+        for (int i = 0; i < pairs.length; i += 2) j.add(quote(pairs[i].function toString() { [native code] }()) + ":" + (pairs[i + 1] instanceof Number ? pairs[i + 1] : quote(pairs[i + 1].function toString() { [native code] }())));
+        return j.function toString() { [native code] }();
     }
     // JSON 특수문자 처리
     static String quote(String s) {
@@ -142,10 +142,10 @@ class Online {
             else if (c < 32) b.append(String.format("\\u%04x", (int) c));
             else b.append(c);
         }
-        return b.append('"').toString();
+        return b.append('"').function toString() { [native code] }();
     }
     // Supabase 로그인 / 토큰 갱신
-    String authenticate(DB db, String user) throws Exception {
+    String authenticate(Database db, String user) throws Exception {
         String base = cloudUrl(); String[] old = db.rows("SELECT cloud_id,cloud_token FROM users WHERE id=?", user).get(0);
         String response = request(base + (old[1].isEmpty() ? "/auth/v1/signup" : "/auth/v1/token?grant_type=refresh_token"),
                 old[1].isEmpty() ? "{\"data\":{}}" : json("refresh_token", old[1]), "", "application/json", true);
@@ -156,19 +156,19 @@ class Online {
         db.run("UPDATE users SET cloud_id=?,cloud_token=? WHERE id=?", id, refresh, user); return access;
     }
     // 안 올린 점수 업로드
-    int sync(DB db, Scores scores, String user) throws Exception {
+    int sync(Database db, ScoreManager scores, String user) throws Exception {
         String access = authenticate(db, user); List<String[]> rows = scores.all(); int count = 0;
         for (String[] r : rows) if (r[1].equals(user) && r[13].isEmpty()) {
-            request(cloudUrl() + "/rest/v1/rpc/englishsync_submit", json("p_attempt", r[0], "p_nickname", Scores.mask(user), "p_school", r[3], "p_level", r[4], "p_grade", Integer.parseInt(r[5]),
+            request(cloudUrl() + "/rest/v1/rpc/englishsync_submit", json("p_attempt", r[0], "p_nickname", ScoreManager.mask(user), "p_school", r[3], "p_level", r[4], "p_grade", Integer.parseInt(r[5]),
                     "p_publisher", r[6], "p_author", r[7], "p_units", r[8], "p_correct", Integer.parseInt(r[10]), "p_total", Integer.parseInt(r[11])), access, "application/json", true);
             r[13] = "yes"; scores.write(rows); count++;
         }
         return count;
     }
     // 온라인 랭킹 불러오기
-    List<String[]> ranking(DB db, String user, Profile p, Catalog.Book book, boolean school) throws Exception {
+    List<String[]> ranking(Database db, String user, StudyProfile p, TextbookManager.Book book, boolean school) throws Exception {
         String access = authenticate(db, user);
-        List<String[]> rows = Csv.parse(request(cloudUrl() + "/rest/v1/rpc/englishsync_ranking", json("p_scope", school ? "school" : "publisher", "p_value", school ? p.schoolKey() : book.publisher,
+        List<String[]> rows = CsvFile.parse(request(cloudUrl() + "/rest/v1/rpc/englishsync_ranking", json("p_scope", school ? "school" : "publisher", "p_value", school ? p.schoolKey() : book.publisher,
                 "p_level", p.get("level"), "p_grade", Integer.parseInt(p.get("grade"))), access, "text/csv", true));
         if (rows.isEmpty() || !Arrays.equals(rows.remove(0), new String[]{"rank", "player_id", "nickname", "score"})) throw new IOException("온라인 랭킹 헤더가 다릅니다. 제공된 SQL을 확인하세요.");
         for (String[] r : rows) if (r.length != 4) throw new IOException("온라인 랭킹 응답 형식이 다릅니다. 제공된 SQL을 확인하세요.");

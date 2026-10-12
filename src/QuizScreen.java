@@ -5,8 +5,8 @@ import java.util.List;
 import javax.swing.*;
 
     // 퀴즈 화면이랑 정답 처리
-class QuizPanel extends JPanel {
-    final App app;
+class QuizScreen extends JPanel {
+    final MainWindow app;
     final List<Question> questions;
     final String mode;
     final List<String> fixedChoices;
@@ -20,8 +20,8 @@ class QuizPanel extends JPanel {
     int index, correct;
     long started;
     boolean locked, saved, finished;
-    Ui.Action retry;
-    QuizPanel(App app, List<Question> questions, String mode, List<String> fixedChoices) {
+    Design.Action retry;
+    QuizScreen(MainWindow app, List<Question> questions, String mode, List<String> fixedChoices) {
         super(new BorderLayout()); this.app = app; this.questions = questions; this.mode = mode; this.fixedChoices = fixedChoices;
         timer = new javax.swing.Timer(100, e -> {
             double seconds = elapsed(); updateClock(seconds);
@@ -46,34 +46,34 @@ class QuizPanel extends JPanel {
     // 문제 화면 표시
     void render() {
         removeAll(); locked = false; saved = false; answers.clear(); Question q = current();
-        JPanel p = Ui.page(mode.equals("랭킹") ? "실전 랭킹 테스트" : app.profile.get("mode") + " · " + mode,
+        JPanel p = Design.page(mode.equals("랭킹") ? "실전 랭킹 테스트" : app.profile.get("mode") + " · " + mode,
                 "문제 " + (index + 1) + " / " + questions.size() + " · " + q.unit + (q.star ? " · * 핵심 문제" : ""));
-        clock = Ui.label("스톱워치 00:00 / 제한 " + q.limit() + "초", 18); timeBar = new JProgressBar(0, q.limit() * 10); timeBar.setValue(q.limit() * 10); timeBar.setForeground(Ui.BLUE);
-        Ui.add(p, Ui.bar(index, questions.size())); Ui.add(p, clock); Ui.add(p, timeBar);
-        JPanel types = Ui.row();
-        for (String type : App.TYPES) {
-            JButton tab = Ui.button(type, () -> app.go(() -> app.study(type))); tab.setEnabled(mode.equals("학습"));
-            if (q.type.equals(type)) { tab.setForeground(Ui.BLUE); tab.setBorder(new javax.swing.border.LineBorder(Ui.BLUE, 2)); }
+        clock = Design.label("스톱워치 00:00 / 제한 " + q.limit() + "초", 18); timeBar = new JProgressBar(0, q.limit() * 10); timeBar.setValue(q.limit() * 10); timeBar.setForeground(Design.BLUE);
+        Design.add(p, Design.bar(index, questions.size())); Design.add(p, clock); Design.add(p, timeBar);
+        JPanel types = Design.row();
+        for (String type : MainWindow.TYPES) {
+            JButton tab = Design.button(type, () -> app.go(() -> app.study(type))); tab.setEnabled(mode.equals("학습"));
+            if (q.type.equals(type)) { tab.setForeground(Design.BLUE); tab.setBorder(new javax.swing.border.LineBorder(Design.BLUE, 2)); }
             types.add(tab);
         }
-        Ui.add(p, types); Ui.add(p, Ui.card(Ui.label(q.type + " 문제", 16), Ui.text(q.text)));
+        Design.add(p, types); Design.add(p, Design.card(Design.label(q.type + " 문제", 16), Design.text(q.text)));
         choices = fixedChoices == null || !fixedChoices.contains(q.answer) ? q.choices(app.catalog.questions) : new ArrayList<>(fixedChoices);
         for (int i = 0; i < choices.size(); i++) {
-            String choice = choices.get(i); JButton button = Ui.button((i + 1) + ".  " + choice, () -> finish(choice));
-            button.setHorizontalAlignment(SwingConstants.LEFT); button.setMaximumSize(new Dimension(Integer.MAX_VALUE, 45)); answers.add(button); Ui.add(p, button);
+            String choice = choices.get(i); JButton button = Design.button((i + 1) + ".  " + choice, () -> finish(choice));
+            button.setHorizontalAlignment(SwingConstants.LEFT); button.setMaximumSize(new Dimension(Integer.MAX_VALUE, 45)); answers.add(button); Design.add(p, button);
             String key = "answer" + i; int number = i;
             getInputMap(WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke((char) ('1' + i)), key);
             getActionMap().put(key, new AbstractAction() { @Override public void actionPerformed(ActionEvent e) { if (!locked && number < answers.size()) answers.get(number).doClick(0); } });
         }
-        feedback = Ui.text("보기 또는 숫자 1~4로 답을 선택하세요. 선택하는 순간 시간이 기록됩니다.");
-        feedback.setRows(4); feedback.setMaximumSize(new Dimension(Integer.MAX_VALUE, 110)); Ui.add(p, feedback);
-        next = Ui.primary(index + 1 == questions.size() ? "결과 보기" : "다음 문제 →", () -> {
+        feedback = Design.text("보기 또는 숫자 1~4로 답을 선택하세요. 선택하는 순간 시간이 기록됩니다.");
+        feedback.setRows(4); feedback.setMaximumSize(new Dimension(Integer.MAX_VALUE, 110)); Design.add(p, feedback);
+        next = Design.primary(index + 1 == questions.size() ? "결과 보기" : "다음 문제 →", () -> {
             if (!saved) return;
             if (++index == questions.size()) { index--; stop(); app.finishQuiz(mode, correct, questions.size()); }
             else { render(); begin(); }
         });
-        next.setEnabled(false); saveAgain = Ui.button("저장 다시 시도", () -> retry.run()); saveAgain.setVisible(false);
-        Ui.add(p, Ui.row(next, saveAgain)); add(p); revalidate(); repaint();
+        next.setEnabled(false); saveAgain = Design.button("저장 다시 시도", () -> retry.run()); saveAgain.setVisible(false);
+        Design.add(p, Design.row(next, saveAgain)); add(p); revalidate(); repaint();
     }
     // 정답 확인하고 결과 저장
     void finish(String chosen) {
@@ -91,6 +91,6 @@ class QuizPanel extends JPanel {
             saved = true; next.setEnabled(true); saveAgain.setVisible(false);
         };
         try { retry.run(); }
-        catch (Exception e) { feedback.setText("답변 저장에 실패했어요. 저장 다시 시도를 눌러 주세요."); saveAgain.setVisible(true); Ui.error(e); }
+        catch (Exception e) { feedback.setText("답변 저장에 실패했어요. 저장 다시 시도를 눌러 주세요."); saveAgain.setVisible(true); Design.error(e); }
     }
 }

@@ -3,11 +3,11 @@ import java.nio.file.*;
 import java.util.*;
 
     // 교과서 문제 불러오기
-class Catalog {
+class TextbookManager {
     final List<Book> books = new ArrayList<>();
     final List<Question> questions = new ArrayList<>();
-    Catalog(Path root) throws IOException {
-        List<String[]> rows = Csv.read(root.resolve("textbooks.csv"));
+    TextbookManager(Path root) throws IOException {
+        List<String[]> rows = CsvFile.read(root.resolve("textbooks.csv"));
         Set<String> ids = new HashSet<>(), bookIds = new HashSet<>();
         for (int i = 1; i < rows.size(); i++) {
             String[] r = rows.get(i);
@@ -18,7 +18,7 @@ class Catalog {
             if (!Files.isDirectory(dir)) continue;
             try (DirectoryStream<Path> files = Files.newDirectoryStream(dir, "*.csv")) {
                 for (Path file : files) {
-                    List<String[]> data = Csv.read(file);
+                    List<String[]> data = CsvFile.read(file);
                     for (int j = 1; j < data.size(); j++) {
                         String[] q = data.get(j);
                         if (q.length != 8 || !q[0].matches("[A-Za-z0-9_-]+") || !q[1].matches("[A-Za-z0-9_-]+")
@@ -35,7 +35,7 @@ class Catalog {
     }
     Book book(String id) { for (Book b : books) if (b.id.equals(id)) return b; return null; }
     // 선택한 범위 문제 찾기
-    List<Question> selected(Profile p, String type) {
+    List<Question> selected(StudyProfile p, String type) {
         List<Question> result = new ArrayList<>();
         List<String> units = Arrays.asList(p.get("units").split(";"));
         for (Question q : questions)
@@ -52,6 +52,6 @@ class Catalog {
     static class Book {
         final String id, level, grade, publisher, author;
         Book(String[] r) { id = r[0]; level = r[1]; grade = r[2]; publisher = r[3]; author = r[4]; }
-        @Override public String toString() { return author; }
+        @Override public String function toString() { [native code] }() { return author; }
     }
 }

@@ -4,14 +4,14 @@ import java.time.*;
 import java.util.*;
 
     // 실전 점수 CSV 저장 / 로컬 랭킹
-class Scores {
+class ScoreManager {
     private final Path file;
     static final String[] HEADER = {"attempt", "user", "scope", "school", "level", "grade", "publisher", "author", "units", "score", "correct", "total", "created", "uploaded"};
-    Scores(Path data) { file = data.resolve("scores.csv"); }
+    ScoreManager(Path data) { file = data.resolve("scores.csv"); }
     // 저장된 점수 불러오기
     synchronized List<String[]> all() throws IOException {
         if (!Files.exists(file)) return new ArrayList<>();
-        List<String[]> rows = Csv.read(file);
+        List<String[]> rows = CsvFile.read(file);
         if (rows.isEmpty() || !Arrays.equals(rows.remove(0), HEADER)) throw new IOException("scores.csv의 헤더가 올바르지 않습니다. 원본 파일을 복구하세요.");
         for (String[] r : rows) {
             if (r.length != HEADER.length) throw new IOException("scores.csv의 열 개수를 확인하세요.");
@@ -21,14 +21,14 @@ class Scores {
     }
     // 점수 CSV 저장
     synchronized void write(List<String[]> rows) throws IOException {
-        List<String[]> result = new ArrayList<>(); result.add(HEADER); result.addAll(rows); Csv.write(file, result);
+        List<String[]> result = new ArrayList<>(); result.add(HEADER); result.addAll(rows); CsvFile.write(file, result);
     }
     // 실전 테스트 점수 추가
-    synchronized String[] add(String user, Profile p, Catalog.Book book, int correct, int total) throws IOException {
+    synchronized String[] add(String user, StudyProfile p, TextbookManager.Book book, int correct, int total) throws IOException {
         if (total != 15 || correct < 0 || correct > total) throw new IllegalArgumentException("랭킹 점수는 15문제 기준으로 저장합니다.");
         List<String[]> rows = all();
-        String[] score = {UUID.randomUUID().toString(), user, p.scope(), p.schoolKey(), p.get("level"), p.get("grade"), book.publisher, book.author, p.get("units"),
-                String.valueOf(correct * 100 / total), String.valueOf(correct), String.valueOf(total), Instant.now().toString(), ""};
+        String[] score = {UUID.randomUUID().function toString() { [native code] }(), user, p.scope(), p.schoolKey(), p.get("level"), p.get("grade"), book.publisher, book.author, p.get("units"),
+                String.function valueOf() { [native code] }(correct * 100 / total), String.function valueOf() { [native code] }(correct), String.function valueOf() { [native code] }(total), Instant.now().function toString() { [native code] }(), ""};
         rows.add(score); write(rows); return score;
     }
     // 이전 점수 찾기
@@ -44,7 +44,7 @@ class Scores {
         return false;
     }
     // 학교별 / 출판사별 순위 계산
-    List<String[]> local(Profile p, Catalog.Book book, boolean school) throws IOException {
+    List<String[]> local(StudyProfile p, TextbookManager.Book book, boolean school) throws IOException {
         Map<String, String[]> best = new LinkedHashMap<>();
         for (String[] r : all()) {
             if (!r[4].equals(p.get("level")) || !r[5].equals(p.get("grade")) || !(school ? r[3].equals(p.schoolKey()) : r[6].equals(book.publisher))) continue;
@@ -56,7 +56,7 @@ class Scores {
         for (int i = 0; i < list.size(); i++) {
             String[] r = list.get(i); int score = Integer.parseInt(r[9]);
             if (score != last) rank = i + 1;
-            result.add(new String[]{String.valueOf(rank), r[1], mask(r[1]), r[9]}); last = score;
+            result.add(new String[]{String.function valueOf() { [native code] }(rank), r[1], mask(r[1]), r[9]}); last = score;
         }
         return result;
     }
