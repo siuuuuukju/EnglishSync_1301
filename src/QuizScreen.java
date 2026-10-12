@@ -1,3 +1,4 @@
+// 어휘, 본문, 문법 문제풀이 창
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.util.*;

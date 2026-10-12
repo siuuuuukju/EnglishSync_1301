@@ -1,3 +1,4 @@
+// 학습 콘텐츠 설정 창
 import java.awt.*;
 import java.util.*;
 import java.util.List;

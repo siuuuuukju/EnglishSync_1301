@@ -1,3 +1,4 @@
+// 버튼, 글자, 카드 등 화면 디자인
 import java.awt.*;
 import java.time.*;
 import java.util.concurrent.Callable;

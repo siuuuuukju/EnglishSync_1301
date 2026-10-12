@@ -1,3 +1,4 @@
+// 시험 D-day, 학습 모드, 하루 학습량 설정
 import java.io.*;
 import java.time.*;
 import java.time.temporal.ChronoUnit;

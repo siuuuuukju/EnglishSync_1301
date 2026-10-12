@@ -1,3 +1,4 @@
+// 프로그램 실행 시작
 import java.awt.*;
 import java.nio.file.*;
 import java.util.*;

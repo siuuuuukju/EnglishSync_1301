@@ -1,3 +1,4 @@
+// 학교 검색, 시험일 조회, 온라인 랭킹 연결
 import java.io.*;
 import java.net.*;
 import java.net.http.*;
