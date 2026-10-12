@@ -7,12 +7,12 @@ import java.util.*;
 class StudyProfile extends Properties {
     StudyProfile() {
         setProperty("level", "고등학교"); setProperty("grade", "1");
-        setProperty("exam", LocalDate.now().plusDays(7).function toString() { [native code] }()); setProperty("mode", "핵심 벼락치기");
+        setProperty("exam", LocalDate.now().plusDays(7).toString()); setProperty("mode", "핵심 벼락치기");
     }
     // 설정값 가져오기
     String get(String key) { return getProperty(key, ""); }
     // 설정값 저장
-    void putText(String key, Object value) { setProperty(key, value.function toString() { [native code] }()); }
+    void putText(String key, Object value) { setProperty(key, value.toString()); }
     // 시험까지 남은 날짜 계산
     long days() { return ChronoUnit.DAYS.between(LocalDate.now(), LocalDate.parse(get("exam"))); }
     // D-day 표시
@@ -29,7 +29,7 @@ class StudyProfile extends Properties {
         return Math.min(total, Math.max(1, count));
     }
     // 설정값 묶어서 저장
-    String pack() throws IOException { StringWriter w = new StringWriter(); store(w, null); return w.function toString() { [native code] }(); }
+    String pack() throws IOException { StringWriter w = new StringWriter(); store(w, null); return w.toString(); }
     // 저장된 설정 다시 불러오기
     static StudyProfile unpack(String text) throws IOException { StudyProfile p = new StudyProfile(); p.load(new StringReader(text)); return p; }
 }

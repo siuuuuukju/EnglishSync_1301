@@ -27,8 +27,8 @@ class ScoreManager {
     synchronized String[] add(String user, StudyProfile p, TextbookManager.Book book, int correct, int total) throws IOException {
         if (total != 15 || correct < 0 || correct > total) throw new IllegalArgumentException("랭킹 점수는 15문제 기준으로 저장합니다.");
         List<String[]> rows = all();
-        String[] score = {UUID.randomUUID().function toString() { [native code] }(), user, p.scope(), p.schoolKey(), p.get("level"), p.get("grade"), book.publisher, book.author, p.get("units"),
-                String.function valueOf() { [native code] }(correct * 100 / total), String.function valueOf() { [native code] }(correct), String.function valueOf() { [native code] }(total), Instant.now().function toString() { [native code] }(), ""};
+        String[] score = {UUID.randomUUID().toString(), user, p.scope(), p.schoolKey(), p.get("level"), p.get("grade"), book.publisher, book.author, p.get("units"),
+                String.function valueOf() { [native code] }(correct * 100 / total), String.function valueOf() { [native code] }(correct), String.function valueOf() { [native code] }(total), Instant.now().toString(), ""};
         rows.add(score); write(rows); return score;
     }
     // 이전 점수 찾기

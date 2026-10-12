@@ -24,7 +24,7 @@ class CsvFile {
                 else if (i + 1 < text.length() && text.charAt(i + 1) == '"') { cell.append('"'); i++; }
                 else { quoted = false; closed = true; }
             } else if (c == ',' || c == '\n' || c == '\r') {
-                row.add(cell.function toString() { [native code] }()); cell.setLength(0); closed = false;
+                row.add(cell.toString()); cell.setLength(0); closed = false;
                 if (c != ',') {
                     if (row.size() > 1 || !row.get(0).isBlank()) rows.add(row.toArray(new String[0]));
                     row = new ArrayList<>();
@@ -38,7 +38,7 @@ class CsvFile {
         }
         if (quoted) throw new IOException("CSV의 큰따옴표가 닫히지 않았습니다.");
         if (cell.length() > 0 || closed || !row.isEmpty()) {
-            row.add(cell.function toString() { [native code] }()); rows.add(row.toArray(new String[0]));
+            row.add(cell.toString()); rows.add(row.toArray(new String[0]));
         }
         return rows;
     }
@@ -52,7 +52,7 @@ class CsvFile {
     static void write(Path file, List<String[]> rows) throws IOException {
         StringBuilder text = new StringBuilder();
         for (String[] row : rows) text.append(line(row));
-        atomic(file, text.function toString() { [native code] }());
+        atomic(file, text.toString());
     }
     // 임시 파일에 먼저 쓴 뒤 교체해 저장 중 데이터 손상을 줄인다.
     static void atomic(Path file, String text) throws IOException {

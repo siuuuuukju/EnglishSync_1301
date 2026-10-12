@@ -17,7 +17,7 @@ class Design {
     static void error(Throwable e) {
         e.printStackTrace();
         String message = e instanceof ClassNotFoundException ? "SQLite JDBC 파일이 없습니다. 처음실행_안내.md의 라이브러리 준비 방법을 확인하세요." : e.getMessage();
-        JOptionPane.showMessageDialog(null, text(message == null ? e.function toString() { [native code] }() : message), "확인해 주세요", JOptionPane.WARNING_MESSAGE);
+        JOptionPane.showMessageDialog(null, text(message == null ? e.toString() : message), "확인해 주세요", JOptionPane.WARNING_MESSAGE);
     }
     // 제목 글자 만들기
     static JLabel label(String value, int size) {

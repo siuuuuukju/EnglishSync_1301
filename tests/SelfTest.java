@@ -109,7 +109,7 @@ public class SelfTest {
         fails(() -> OnlineService.xmlRows("<RESULT><CODE>ERROR-300</CODE></RESULT>"), "NEIS error response");
         String date = LocalDate.now().plusDays(3).format(java.time.format.DateTimeFormatter.BASIC_ISO_DATE);
         String xml = "<SchoolSchedule><row><EVENT_NM>중간고사</EVENT_NM><AA_YMD>" + date + "</AA_YMD><ONE_GRADE_EVENT_YN>Y</ONE_GRADE_EVENT_YN><TW_GRADE_EVENT_YN>N</TW_GRADE_EVENT_YN></row></SchoolSchedule>";
-        check(OnlineService.nearestExam(OnlineService.xmlRows(xml), 1, LocalDate.now())[0].equals(LocalDate.now().plusDays(3).function toString() { [native code] }()), "nearest future exam");
+        check(OnlineService.nearestExam(OnlineService.xmlRows(xml), 1, LocalDate.now())[0].equals(LocalDate.now().plusDays(3).toString()), "nearest future exam");
         check(OnlineService.nearestExam(OnlineService.xmlRows(xml), 2, LocalDate.now()) == null, "NEIS grade-specific exclusion");
         check(OnlineService.nearestExam(OnlineService.xmlRows(xml), 1, LocalDate.now().plusDays(4)) == null, "exclude past exams");
         OnlineService api = new OnlineService(temp); check(!api.ready(), "local use without online configuration");

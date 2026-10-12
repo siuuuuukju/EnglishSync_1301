@@ -105,7 +105,7 @@ class OnlineService {
             if (field(e, keys[grade - 1]).equals("N") || !name.matches(".*(중간|기말|지필|정기고사).*")) continue;
             try {
                 LocalDate date = LocalDate.parse(day, DateTimeFormatter.BASIC_ISO_DATE);
-                if (!date.isBefore(today) && (best == null || date.isBefore(LocalDate.parse(best[0])))) best = new String[]{date.function toString() { [native code] }(), name};
+                if (!date.isBefore(today) && (best == null || date.isBefore(LocalDate.parse(best[0])))) best = new String[]{date.toString(), name};
             } catch (java.time.format.DateTimeParseException ignored) { }
         }
         return best;
@@ -131,8 +131,8 @@ class OnlineService {
     // 보낼 데이터 JSON으로 만들기
     static String json(Object... pairs) {
         StringJoiner j = new StringJoiner(",", "{", "}");
-        for (int i = 0; i < pairs.length; i += 2) j.add(quote(pairs[i].function toString() { [native code] }()) + ":" + (pairs[i + 1] instanceof Number ? pairs[i + 1] : quote(pairs[i + 1].function toString() { [native code] }())));
-        return j.function toString() { [native code] }();
+        for (int i = 0; i < pairs.length; i += 2) j.add(quote(pairs[i].toString()) + ":" + (pairs[i + 1] instanceof Number ? pairs[i + 1] : quote(pairs[i + 1].toString())));
+        return j.toString();
     }
     // JSON 특수문자 처리
     static String quote(String s) {
@@ -142,7 +142,7 @@ class OnlineService {
             else if (c < 32) b.append(String.format("\\u%04x", (int) c));
             else b.append(c);
         }
-        return b.append('"').function toString() { [native code] }();
+        return b.append('"').toString();
     }
     // Supabase 로그인 / 토큰 갱신
     String authenticate(Database db, String user) throws Exception {

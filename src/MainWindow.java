@@ -113,7 +113,7 @@ class MainWindow extends JFrame {
     void days(StudyProfile draft, boolean fetch) {
         JPanel p = Design.page("시험일과 학습 모드", "STEP 2 / 2 · 남은 일수 또는 날짜를 입력하세요. 추천 모드는 직접 바꿀 수 있어요.");
         JSpinner count = new JSpinner(new SpinnerNumberModel((int) Math.max(0, Math.min(10000, draft.days())), 0, 10000, 1));
-        JTextField date = new JTextField(LocalDate.now().plusDays((int) count.getValue()).function toString() { [native code] }(), 12);
+        JTextField date = new JTextField(LocalDate.now().plusDays((int) count.getValue()).toString(), 12);
         JRadioButton full = new JRadioButton("전 범위 꼼꼼"), cram = new JRadioButton("핵심 벼락치기");
         ButtonGroup group = new ButtonGroup(); group.add(full); group.add(cram); (draft.cram() ? cram : full).setSelected(true);
         JLabel recommend = new JLabel(), source = new JLabel("학사일정은 시험 시작일입니다. 실제 영어 시험일을 확인해 주세요.");
@@ -125,7 +125,7 @@ class MainWindow extends JFrame {
             for (String type : TYPES) { List<Question> list = catalog.selected(draft, type); int n = draft.target(type, list.size()); goals.add(type + " " + n + "문제"); if (!list.isEmpty()) seconds += n * list.get(0).limit(); }
             target.setText("오늘 목표: " + goals + "\n풀이 제한시간 합계 약 " + (seconds + 59) / 60 + "분 + 해설·오답 복습 시간");
         };
-        count.addChangeListener(e -> { int n = (int) count.getValue(); date.setText(LocalDate.now().plusDays(n).function toString() { [native code] }()); (n <= 7 ? cram : full).setSelected(true); preview.run(); });
+        count.addChangeListener(e -> { int n = (int) count.getValue(); date.setText(LocalDate.now().plusDays(n).toString()); (n <= 7 ? cram : full).setSelected(true); preview.run(); });
         Design.Action useDate = () -> {
             long d = java.time.temporal.ChronoUnit.DAYS.between(LocalDate.now(), LocalDate.parse(date.getText().trim()));
             if (d < 0 || d > 10000) throw new IllegalArgumentException("시험일은 오늘부터 10,000일 이내로 입력하세요.");
@@ -137,7 +137,7 @@ class MainWindow extends JFrame {
             date.setText(result[0]); useDate.run(); source.setText("나이스: " + result[0] + " · " + result[1] + " (직접 수정 가능)");
         }));
         Design.add(p, Design.card(Design.label("시험까지 남은 일수", 18), Design.row(Design.label("D -", 25), count, Design.label("일", 16), date,
-                Design.button("날짜 선택", () -> { LocalDate chosen = Design.calendar(this, LocalDate.parse(draft.get("exam"))); if (chosen != null) { date.setText(chosen.function toString() { [native code] }()); useDate.run(); } }), Design.button("날짜 적용", useDate)),
+                Design.button("날짜 선택", () -> { LocalDate chosen = Design.calendar(this, LocalDate.parse(draft.get("exam"))); if (chosen != null) { date.setText(chosen.toString()); useDate.run(); } }), Design.button("날짜 적용", useDate)),
                 Design.button("학사일정 불러오기", load), source));
         Design.add(p, Design.card(recommend, full, Design.text("시험 범위를 순서대로 학습해요. 유형별 전체 문제 수를 남은 일수로 나눠 오늘의 목표를 정해요."),
                 cram, Design.text("CSV에서 * 표시한 문제를 먼저 풀어요. 하루 목표는 어휘 최대 10개, 본문·문법 각 5개예요."), target));
@@ -199,7 +199,7 @@ class MainWindow extends JFrame {
             int done = 0, today = 0, goal = profile.target(type, list.size());
             for (Question q : list) if (solved(progress, q)) {
                 done++;
-                if (progress.get(q.id)[2].equals(LocalDate.now().function toString() { [native code] }())) today++;
+                if (progress.get(q.id)[2].equals(LocalDate.now().toString())) today++;
             }
             boolean complete = !list.isEmpty() && (today >= goal || done == list.size());
             String stepText = (i == 0 ? "핵심 단어 " : i == 1 ? "핵심 본문 " : "문법 ")

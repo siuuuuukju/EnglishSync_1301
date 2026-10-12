@@ -36,7 +36,7 @@ class Database implements AutoCloseable {
             try (ResultSet rs = st.executeQuery()) {
                 while (rs.next()) {
                     String[] row = new String[rs.getMetaData().getColumnCount()];
-                    for (int i = 0; i < row.length; i++) row[i] = Objects.function toString() { [native code] }(rs.getString(i + 1), "");
+                    for (int i = 0; i < row.length; i++) row[i] = Objects.toString(rs.getString(i + 1), "");
                     rows.add(row);
                 }
             }
@@ -130,7 +130,7 @@ class Database implements AutoCloseable {
         con.setAutoCommit(false);
         try {
             run("INSERT INTO progress VALUES(?,?,?,?,?,?,?) ON CONFLICT(user,qid) DO UPDATE SET done=excluded.done,day=excluded.day,seconds=progress.seconds+excluded.seconds,attempts=progress.attempts+excluded.attempts",
-                    user, q.id, q.type, correct ? 1 : 0, correct ? LocalDate.now().function toString() { [native code] }() : "", seconds < q.limit() ? seconds : 0, seconds < q.limit() ? 1 : 0);
+                    user, q.id, q.type, correct ? 1 : 0, correct ? LocalDate.now().toString() : "", seconds < q.limit() ? seconds : 0, seconds < q.limit() ? 1 : 0);
             if (correct) run("DELETE FROM mistakes WHERE user=? AND qid=?", user, q.id);
             else run("INSERT INTO mistakes VALUES(?,?,?,?,?,?,?) ON CONFLICT(user,qid) DO UPDATE SET reason=excluded.reason,seconds=excluded.seconds,average=excluded.average,chosen=excluded.chosen,choices=excluded.choices",
                     user, q.id, reason, seconds, average, chosen, CsvFile.line(choices.toArray(new String[0])));

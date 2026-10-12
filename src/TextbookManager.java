@@ -52,6 +52,6 @@ class TextbookManager {
     static class Book {
         final String id, level, grade, publisher, author;
         Book(String[] r) { id = r[0]; level = r[1]; grade = r[2]; publisher = r[3]; author = r[4]; }
-        @Override public String function toString() { [native code] }() { return author; }
+        @Override public String toString() { return author; }
     }
 }

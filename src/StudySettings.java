@@ -100,7 +100,7 @@ class StudySettings extends JPanel {
     }
     // 선택한 단원 저장
     String selectedUnits() {
-        StringJoiner result = new StringJoiner(";"); for (String key : checks.keySet()) if (checks.get(key).isSelected()) result.add(key); return result.function toString() { [native code] }();
+        StringJoiner result = new StringJoiner(";"); for (String key : checks.keySet()) if (checks.get(key).isSelected()) result.add(key); return result.toString();
     }
     // 문제 수 미리보기
     void updatePreview() {
