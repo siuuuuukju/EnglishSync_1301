@@ -192,7 +192,7 @@ class App extends JFrame {
             String stepText = (i == 0 ? "핵심 단어 " : i == 1 ? "핵심 본문 " : "문법 ")
                     + goal + "문제 " + (i == 0 ? "암기" : i == 1 ? "독해" : "학습") + " 퀴즈"
                     + (complete ? "    ✓ 완료" : "");
-            Ui.add(steps, dashboardStep(i + 1, stepText, () -> study(type)));
+            if (i < 2) Ui.add(steps, dashboardStep(i + 1, stepText, () -> study(type)));
             JPanel tile = Ui.card(Ui.label(type + " 퀴즈" + (complete ? " ✓" : ""), 18),
                     Ui.label(done + "/" + list.size(), 23), Ui.bar(done, list.size()),
                     Ui.button(complete ? "다시 하기" : "시작하기", () -> study(type)));
@@ -200,9 +200,9 @@ class App extends JFrame {
             cards.add(tile);
         }
         List<String[]> wrong = currentMistakes();
-        Ui.add(steps, dashboardStep(4, "오답 " + wrong.size() + "개 다시 풀기",
+        Ui.add(steps, dashboardStep(3, "오답 " + wrong.size() + "개 다시 풀기",
                 () -> mistakes("전체")));
-        Ui.add(steps, dashboardStep(5, "실전 랭킹 테스트 15문제"
+        Ui.add(steps, dashboardStep(4, "실전 랭킹 테스트 15문제"
                 + (scores.completedToday(user, profile.scope()) ? "    ✓ 완료" : ""), this::rankTest));
         Ui.add(p, Ui.label("오늘의 맞춤 학습 순서", 19));
         Ui.add(p, steps);
