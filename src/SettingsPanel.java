@@ -4,6 +4,7 @@ import java.util.List;
 import javax.swing.*;
 import javax.swing.event.*;
 
+    // 학교·학년·교과서·저자·단원을 선택하는 설정 화면이다.
 class SettingsPanel extends JPanel {
     final App app;
     final Profile draft;
@@ -42,6 +43,7 @@ class SettingsPanel extends JPanel {
             }
         });
         school.getDocument().addDocumentListener(new DocumentListener() {
+    // 설정이 바뀌면 미리보기와 다음 버튼 상태를 갱신한다.
             void changed() {
                 if (!selectedSchool) { draft.putText("office", ""); draft.putText("code", ""); schoolInfo.setText("수동 입력 학교 · 자동 시험일 조회는 학교 검색 후 가능합니다."); }
                 updatePreview();
@@ -67,6 +69,7 @@ class SettingsPanel extends JPanel {
         Ui.add(p, Ui.row(Ui.button("뒤로", () -> { if (app.catalog.selected(app.profile, "").isEmpty()) app.login(false); else app.dashboard(); }), next));
         add(p); publishers();
     }
+    // 학교급·학년에 맞는 출판사 목록을 만든다.
     void publishers() {
         changing = true; publisher.removeAllItems();
         Set<String> names = new LinkedHashSet<>();
@@ -75,6 +78,7 @@ class SettingsPanel extends JPanel {
         Catalog.Book saved = app.catalog.book(draft.get("book")); if (saved != null && names.contains(saved.publisher)) publisher.setSelectedItem(saved.publisher);
         changing = false; authors();
     }
+    // 출판사에 맞는 저자 목록을 만든다.
     void authors() {
         changing = true; author.removeAllItems();
         for (Catalog.Book b : app.catalog.books)
@@ -83,6 +87,7 @@ class SettingsPanel extends JPanel {
         if (saved != null) for (int i = 0; i < author.getItemCount(); i++) if (author.getItemAt(i).id.equals(saved.id)) author.setSelectedIndex(i);
         changing = false; lessons();
     }
+    // 선택한 교과서의 단원 목록을 만든다.
     void lessons() {
         units.removeAll(); checks.clear(); Catalog.Book book = (Catalog.Book) author.getSelectedItem();
         if (book != null) for (Map.Entry<String, String> entry : app.catalog.units(book.id).entrySet()) {
@@ -93,9 +98,11 @@ class SettingsPanel extends JPanel {
         if (checks.isEmpty()) units.add(Ui.text("데이터 없음 · 등록된 단원 CSV 파일이 없습니다."));
         units.setMaximumSize(new Dimension(Integer.MAX_VALUE, units.getPreferredSize().height)); units.revalidate(); units.repaint(); updatePreview();
     }
+    // 체크한 단원들을 하나의 문자열로 합친다.
     String selectedUnits() {
         StringJoiner result = new StringJoiner(";"); for (String key : checks.keySet()) if (checks.get(key).isSelected()) result.add(key); return result.toString();
     }
+    // 현재 설정으로 불러올 문제 수를 미리 보여준다.
     void updatePreview() {
         Catalog.Book book = (Catalog.Book) author.getSelectedItem();
         Profile p = new Profile(); p.putText("book", book == null ? "" : book.id); p.putText("units", selectedUnits());
@@ -104,6 +111,7 @@ class SettingsPanel extends JPanel {
         preview.setText(counts + "\n선택 단원: " + (p.get("units").isEmpty() ? "없음" : p.get("units").replace(";", ", ")));
         next.setEnabled(!school.getText().isBlank() && !app.catalog.selected(p, "").isEmpty());
     }
+    // 나이스 API로 학교를 검색하고 선택 결과를 반영한다.
     void search() {
         String keyword = school.getText().trim();
         if (keyword.length() < 2) { JOptionPane.showMessageDialog(app, "학교 이름을 2자 이상 입력하세요."); return; }
