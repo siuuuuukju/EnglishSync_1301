@@ -13,7 +13,7 @@
         <dependency><groupId>org.slf4j</groupId><artifactId>slf4j-nop</artifactId><version>1.7.36</version><scope>runtime</scope></dependency>
     </dependencies>
     <build>
-        <sourceDirectory>src</sourceDirectory><testSourceDirectory>tests</testSourceDirectory>
+        <sourceDirectory>src</sourceDirectory>
         <finalName>EnglishSync</finalName>
         <plugins>
             <plugin>
