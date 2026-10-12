@@ -7,7 +7,7 @@ import java.util.List;
 import javax.swing.*;
 import javax.swing.table.*;
 
-    // 전체 프로그램 창: 로그인, 설정, 학습, 랭킹 화면 이동을 관리한다.
+    // 전체 화면 관리
 class App extends JFrame {
     final DB db;
     final Catalog catalog;
@@ -29,13 +29,13 @@ class App extends JFrame {
         login(false); setVisible(true);
         String saved = db.autoLogin(); if (!saved.isEmpty()) enter(saved);
     }
-    // 진행 중인 퀴즈가 있을 때 확인한 뒤 다른 화면으로 이동한다.
+    // 퀴즈 중에 이동할 때 확인
     void go(Ui.Action action) throws Exception {
         if (quiz != null && !quiz.finished && JOptionPane.showConfirmDialog(this,
                 "이미 푼 문제는 저장됩니다. 진행 중인 퀴즈를 나갈까요?", "학습 이동", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) return;
         if (quiz != null) quiz.stop(); quiz = null; action.run();
     }
-    // 화면 본문과 왼쪽 메뉴를 배치하고 새로 그린다.
+    // 화면 바꾸기
     void page(JPanel content, boolean nav) {
         JPanel root = new JPanel(new BorderLayout()); root.setBackground(Ui.BG);
         JScrollPane scroll = new JScrollPane(new Ui.View(content)); scroll.setBorder(null); scroll.getVerticalScrollBar().setUnitIncrement(18);
@@ -43,7 +43,7 @@ class App extends JFrame {
         setContentPane(root); revalidate(); repaint();
         SwingUtilities.invokeLater(() -> scroll.getViewport().setViewPosition(new Point(0, 0)));
     }
-    // 왼쪽 메뉴, D-day, 전체 진행률을 만든다.
+    // 왼쪽 메뉴 만들기
     JPanel sidebar() {
         JPanel dday = Ui.card(Ui.label(profile.dday(), 35), Ui.text("시험까지\n" + profile.get("mode")));
         dday.setBackground(new Color(60, 91, 178));
@@ -77,7 +77,7 @@ class App extends JFrame {
         side.setPreferredSize(new Dimension(225, 700));
         return side;
     }
-    // 회원가입 또는 로그인 입력 화면을 만든다.
+    // 로그인 / 회원가입 화면
     void login(boolean join) {
         JPanel page = Ui.page("English Sync", "시험까지 남은 시간에 맞춰, 오늘 공부할 영어를 정해요.");
         JTextField id = new JTextField(23); JPasswordField password = new JPasswordField(23); JLabel warning = new JLabel(" ");
@@ -100,16 +100,16 @@ class App extends JFrame {
         Ui.add(form, Ui.button(join ? "로그인으로 돌아가기" : "처음이라면 회원가입", () -> login(!join)));
         Ui.add(page, form); Ui.add(page, Ui.text("회원·오답은 이 컴퓨터에 저장됩니다. 다른 PC와 계정 자체가 동기화되는 방식은 아닙니다.")); page(page, false);
     }
-    // 로그인 후 저장된 설정에 따라 처음 보여줄 화면을 결정한다.
+    // 로그인 후 화면 선택
     void enter(String name) throws Exception {
         user = name; profile = db.profile(user);
         if (catalog.book(profile.get("book")) == null || catalog.selected(profile, "").isEmpty()) settings();
         else if (profile.days() < 0) days(Profile.unpack(profile.pack()), true);
         else dashboard();
     }
-    // 학교·교과서·단원 설정 화면을 연다.
+    // 교과서 설정 화면
     void settings() throws Exception { page(new SettingsPanel(this, Profile.unpack(profile.pack())), false); }
-    // 시험일을 설정하고 D-day별 학습 모드를 선택한다.
+    // 시험일이랑 공부 모드 설정
     void days(Profile draft, boolean fetch) {
         JPanel p = Ui.page("시험일과 학습 모드", "STEP 2 / 2 · 남은 일수 또는 날짜를 입력하세요. 추천 모드는 직접 바꿀 수 있어요.");
         JSpinner count = new JSpinner(new SpinnerNumberModel((int) Math.max(0, Math.min(10000, draft.days())), 0, 10000, 1));
@@ -147,22 +147,22 @@ class App extends JFrame {
         preview.run(); page(p, false);
         if (fetch && !draft.get("code").isEmpty() && !online.config.getProperty("neis.key", "").isBlank()) SwingUtilities.invokeLater(() -> Ui.attempt(load));
     }
-    // 문제가 정답 처리된 상태인지 확인한다.
+    // 푼 문제인지 확인
     static boolean solved(Map<String, String[]> progress, Question q) { return progress.containsKey(q.id) && progress.get(q.id)[1].equals("1"); }
-    // 현재 선택한 교과서 범위에 해당하는 오답만 가져온다.
+    // 현재 범위 오답 가져오기
     List<String[]> currentMistakes() {
         Set<String> ids = new HashSet<>(); for (Question q : catalog.selected(profile, "")) ids.add(q.id);
         List<String[]> result = new ArrayList<>();
         for (String[] row : db.rows("SELECT qid,reason,seconds,average,chosen,choices FROM mistakes WHERE user=? ORDER BY rowid DESC", user)) if (ids.contains(row[0])) result.add(row);
         return result;
     }
-    // 학교·학년·교과서 등 현재 학습 범위를 문자열로 만든다.
+    // 현재 공부 범위 표시
     String context() {
         Catalog.Book b = catalog.book(profile.get("book"));
         return profile.get("school") + " · " + profile.get("level") + " " + profile.get("grade") + "학년 · " + b.publisher + " (" + b.author + ") · " + profile.get("units").replace(";", ", ");
     }
-    // 와이어프레임의 번호와 카드 구성을 유지하는 대시보드
-    // 대시보드의 번호가 붙은 학습 순서 버튼을 만든다.
+    // 대시보드 디자인
+    // 학습 순서 버튼 만들기
     JPanel dashboardStep(int number, String title, Ui.Action action) {
         JLabel badge = Ui.label(String.valueOf(number), 15);
         badge.setForeground(Color.WHITE);
@@ -185,7 +185,7 @@ class App extends JFrame {
         row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 64));
         return row;
     }
-    // 오늘의 목표, 진행률, 오답 요약, 랭킹 카드를 보여준다.
+    // 메인 대시보드
     void dashboard() throws Exception {
         if (profile.days() < 0) { days(Profile.unpack(profile.pack()), true); return; }
         JPanel p = Ui.page(user + "님, 안녕하세요! 오늘도 화이팅하세요", profile.get("mode") + " · " + context());
@@ -242,13 +242,13 @@ class App extends JFrame {
         Ui.add(p, Ui.text("샘플출판사의 문제는 직접 만든 예제이며 실제 교과서 내용이 아닙니다."));
         page(p, true);
     }
-    // 랭킹 목록에서 현재 사용자의 순위를 찾는다.
+    // 내 순위 찾기
     static String myRank(List<String[]> rows, String id) { for (String[] r : rows) if (r[1].equals(id)) return r[0] + "위"; return "기록 없음"; }
-    // 오답을 원인별로 세어 그래프와 요약에 사용한다.
+    // 오답 종류별 개수 세기
     static int[] counts(List<String[]> rows) {
         int[] c = new int[3]; for (String[] r : rows) c[r[1].equals("개념 미숙") ? 0 : r[1].equals("기초 암기 부족") ? 1 : 2]++; return c;
     }
-    // 선택한 유형에서 아직 안 푼 문제를 우선 출제한다.
+    // 안 푼 문제부터 출제
     void study(String type) {
         List<Question> list = catalog.selected(profile, type); Map<String, String[]> progress = db.progress(user);
         List<Question> pending = new ArrayList<>(); for (Question q : list) if (!solved(progress, q)) pending.add(q);
@@ -258,7 +258,7 @@ class App extends JFrame {
         int goal = profile.target(type, catalog.selected(profile, type).size());
         startQuiz(new ArrayList<>(list.subList(0, Math.min(goal, list.size()))), "학습", null);
     }
-    // 어휘·본문·문법에서 각 5개씩 골라 15문제 실전 테스트를 만든다.
+    // 실전 테스트 15문제 만들기
     void rankTest() {
         List<Question> test = new ArrayList<>();
         for (String type : TYPES) {
@@ -268,11 +268,11 @@ class App extends JFrame {
         }
         Collections.shuffle(test); startQuiz(test, "랭킹", null);
     }
-    // 퀴즈 화면을 만들고 타이머를 시작한다.
+    // 퀴즈 시작
     void startQuiz(List<Question> list, String mode, List<String> fixedChoices) {
         QuizPanel next = new QuizPanel(this, list, mode, fixedChoices); quiz = next; page(next, true); next.begin();
     }
-    // 퀴즈 결과를 처리하고 일반 학습 또는 랭킹 화면으로 이동한다.
+    // 퀴즈 끝나면 결과 처리
     void finishQuiz(String mode, int correct, int total) throws Exception {
         if (quiz != null) quiz.finished = true;
         if (mode.equals("오답")) { quiz = null; mistakes("전체"); return; }
@@ -284,7 +284,7 @@ class App extends JFrame {
         String difference = old == null ? "첫 기록" : "이전 동일 범위 대비 " + String.format("%+d점", Integer.parseInt(result[9]) - Integer.parseInt(old[9]));
         quiz = null; rankings(result[9] + "/100점 · 정답 " + correct + "/" + total + " · " + difference);
     }
-    // 오답 목록과 해설, 다시 풀기 기능을 보여준다.
+    // 오답노트 화면
     void mistakes(String filter) throws Exception {
         JPanel p = Ui.page("오답노트", context()); List<String[]> all = currentMistakes(); int[] c = counts(all);
         Ui.add(p, Ui.card(Ui.row(new Ui.Donut(c), Ui.text("총 " + all.size() + "개 · 개념 미숙 " + c[0] + " · 기초 암기 부족 " + c[1] + " · 시간 초과 " + c[2])),
@@ -318,7 +318,7 @@ class App extends JFrame {
         });
         JScrollPane scroll = new JScrollPane(table); scroll.setPreferredSize(new Dimension(700, 260)); return scroll;
     }
-    // 로컬·온라인 랭킹 화면을 보여준다.
+    // 랭킹 화면
     void rankings(String result) throws Exception {
         Catalog.Book book = catalog.book(profile.get("book")); JPanel p = Ui.page("라이벌 랭킹", "개인별 최고 점수 · 동점은 공동 순위 · 다른 사람의 아이디는 일부만 표시해요.");
         if (result != null) Ui.add(p, Ui.card(Ui.label("실전 랭킹 테스트 결과", 18), Ui.label(result, 19)));
