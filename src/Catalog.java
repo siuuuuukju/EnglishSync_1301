@@ -2,7 +2,7 @@ import java.io.*;
 import java.nio.file.*;
 import java.util.*;
 
-    // CSV에 등록된 교과서 목록과 문제를 읽고 선택 범위에 맞게 걸러낸다.
+    // 교과서 문제 불러오기
 class Catalog {
     final List<Book> books = new ArrayList<>();
     final List<Question> questions = new ArrayList<>();
@@ -34,7 +34,7 @@ class Catalog {
         if (books.isEmpty()) throw new IOException("교과서 목록이 비어 있습니다.");
     }
     Book book(String id) { for (Book b : books) if (b.id.equals(id)) return b; return null; }
-    // 학교급·학년·교과서·단원·유형에 맞는 문제를 고른다.
+    // 선택한 범위 문제 찾기
     List<Question> selected(Profile p, String type) {
         List<Question> result = new ArrayList<>();
         List<String> units = Arrays.asList(p.get("units").split(";"));
@@ -42,13 +42,13 @@ class Catalog {
             if (q.book.equals(p.get("book")) && units.contains(q.unit) && (type.isEmpty() || q.type.equals(type))) result.add(q);
         return result;
     }
-    // 선택한 교과서에서 학습 가능한 단원 목록을 만든다.
+    // 단원 목록 가져오기
     Map<String, String> units(String book) {
         Map<String, String> result = new TreeMap<>();
         for (Question q : questions) if (q.book.equals(book)) result.put(q.unit, q.title);
         return result;
     }
-    // 교과서 한 권의 식별자·학교급·학년·출판사·저자 정보를 묶는다.
+    // 교과서 정보
     static class Book {
         final String id, level, grade, publisher, author;
         Book(String[] r) { id = r[0]; level = r[1]; grade = r[2]; publisher = r[3]; author = r[4]; }
