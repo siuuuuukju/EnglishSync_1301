@@ -32,7 +32,7 @@ class StudySettings extends JPanel {
         });
         level.addActionListener(e -> {
             if (!changing) {
-                if (!level.getSelectedItem().equals(draft.get("level"))) { draft.putText("office", ""); draft.putText("code", ""); schoolInfo.setText("학교급을 바꿨어요. 자동 조회는 학교를 다시 검색하세요."); }
+                if (!selectedSchool && !level.getSelectedItem().equals(draft.get("level"))) { draft.putText("office", ""); draft.putText("code", ""); schoolInfo.setText("학교급을 바꿨어요. 자동 조회는 학교를 다시 검색하세요."); }
                 publishers();
             }
         }); grade.addActionListener(e -> { if (!changing) publishers(); });
@@ -121,9 +121,15 @@ class StudySettings extends JPanel {
             String[] names = new String[rows.size()]; for (int i = 0; i < names.length; i++) names[i] = rows.get(i)[0] + " · " + rows.get(i)[4];
             Object chosen = JOptionPane.showInputDialog(app, "학교와 주소를 확인해 주세요.", "학교 선택", JOptionPane.PLAIN_MESSAGE, null, names, names[0]);
             if (chosen == null) return;
-            String[] r = rows.get(Arrays.asList(names).indexOf(chosen)); selectedSchool = true; school.setText(r[0]); selectedSchool = false;
-            draft.putText("office", r[1]); draft.putText("code", r[2]); draft.putText("level", r[3]); level.setSelectedItem(r[3]);
+            String[] r = rows.get(Arrays.asList(names).indexOf(chosen));
+            selectedSchool = true;
+            try {
+                school.setText(r[0]);
+                draft.putText("office", r[1]); draft.putText("code", r[2]); draft.putText("level", r[3]);
+                level.setSelectedItem(r[3]);
+            } finally { selectedSchool = false; }
             schoolInfo.setText("확인됨: " + r[3] + " · " + r[4]);
+            updatePreview();
         });
     }
 }
