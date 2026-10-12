@@ -4,6 +4,7 @@ import java.util.*;
 import java.util.List;
 import javax.swing.*;
 
+    // 문제 화면, 선택지, 타이머, 정답 판정, 다음 문제 이동을 관리한다.
 class QuizPanel extends JPanel {
     final App app;
     final List<Question> questions;
@@ -28,15 +29,21 @@ class QuizPanel extends JPanel {
         });
         render();
     }
+    // 현재 풀고 있는 문제를 가져온다.
     Question current() { return questions.get(index); }
+    // 문제를 시작한 뒤 지난 시간을 초 단위로 계산한다.
     double elapsed() { return (System.nanoTime() - started) / 1_000_000_000.0; }
+    // 화면을 나갈 때 타이머를 멈춘다.
     void stop() { timer.stop(); }
+    // 퀴즈 시작 시각을 기록하고 타이머를 시작한다.
     void begin() { started = System.nanoTime(); timer.start(); }
+    // 남은 시간을 화면의 숫자와 진행 막대에 반영한다.
     void updateClock(double seconds) {
         double time = Math.min(seconds, current().limit());
         clock.setText(String.format("스톱워치 %02d:%02d / 제한 %d초", (int) time / 60, (int) time % 60, current().limit()));
         timeBar.setValue((int) Math.max(0, (current().limit() - time) * 10));
     }
+    // 현재 문제와 객관식 보기, 진행 상황을 화면에 그린다.
     void render() {
         removeAll(); locked = false; saved = false; answers.clear(); Question q = current();
         JPanel p = Ui.page(mode.equals("랭킹") ? "실전 랭킹 테스트" : app.profile.get("mode") + " · " + mode,
@@ -68,6 +75,7 @@ class QuizPanel extends JPanel {
         next.setEnabled(false); saveAgain = Ui.button("저장 다시 시도", () -> retry.run()); saveAgain.setVisible(false);
         Ui.add(p, Ui.row(next, saveAgain)); add(p); revalidate(); repaint();
     }
+    // 답을 제출하면 정오답을 판별하고 DB에 결과를 저장한다.
     void finish(String chosen) {
         if (locked) return;
         double seconds = Math.min(elapsed(), current().limit()); locked = true; stop(); updateClock(seconds);
