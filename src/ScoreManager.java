@@ -28,7 +28,7 @@ class ScoreManager {
         if (total != 15 || correct < 0 || correct > total) throw new IllegalArgumentException("랭킹 점수는 15문제 기준으로 저장합니다.");
         List<String[]> rows = all();
         String[] score = {UUID.randomUUID().toString(), user, p.scope(), p.schoolKey(), p.get("level"), p.get("grade"), book.publisher, book.author, p.get("units"),
-                String.function valueOf() { [native code] }(correct * 100 / total), String.function valueOf() { [native code] }(correct), String.function valueOf() { [native code] }(total), Instant.now().toString(), ""};
+                String.valueOf(correct * 100 / total), String.valueOf(correct), String.valueOf(total), Instant.now().toString(), ""};
         rows.add(score); write(rows); return score;
     }
     // 이전 점수 찾기
@@ -56,7 +56,7 @@ class ScoreManager {
         for (int i = 0; i < list.size(); i++) {
             String[] r = list.get(i); int score = Integer.parseInt(r[9]);
             if (score != last) rank = i + 1;
-            result.add(new String[]{String.function valueOf() { [native code] }(rank), r[1], mask(r[1]), r[9]}); last = score;
+            result.add(new String[]{String.valueOf(rank), r[1], mask(r[1]), r[9]}); last = score;
         }
         return result;
     }

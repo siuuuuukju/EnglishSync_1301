@@ -112,7 +112,7 @@ class Design {
             for (String day : new String[]{"일", "월", "화", "수", "목", "금", "토"}) dates.add(new JLabel(day, SwingConstants.CENTER));
             for (int i = 0; i < month[0].getDayOfWeek().getValue() % 7; i++) dates.add(new JLabel());
             for (int i = 1; i <= month[0].lengthOfMonth(); i++) {
-                LocalDate date = month[0].withDayOfMonth(i); JButton b = button(String.function valueOf() { [native code] }(i), () -> { chosen[0] = date; dialog.dispose(); });
+                LocalDate date = month[0].withDayOfMonth(i); JButton b = button(String.valueOf(i), () -> { chosen[0] = date; dialog.dispose(); });
                 b.setEnabled(!date.isBefore(LocalDate.now()) && !date.isAfter(LocalDate.now().plusDays(10000))); dates.add(b);
             }
             dates.revalidate(); dates.repaint(); dialog.pack();
@@ -144,7 +144,7 @@ class Design {
                 int arc = (int) Math.round(counts[i] * 360.0 / total); g.setColor(colors[i]); g.fillArc(7, 7, 108, 108, start, -arc); start -= arc;
             }
             g.setColor(Color.WHITE); g.fillOval(25, 25, 72, 72); g.setColor(INK); g.setFont(getFont().deriveFont(Font.BOLD, 22));
-            String value = String.function valueOf() { [native code] }(total); g.drawString(value, 61 - g.getFontMetrics().stringWidth(value) / 2, 70); g.dispose();
+            String value = String.valueOf(total); g.drawString(value, 61 - g.getFontMetrics().stringWidth(value) / 2, 70); g.dispose();
         }
     }
 }

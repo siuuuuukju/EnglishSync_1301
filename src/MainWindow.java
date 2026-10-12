@@ -164,7 +164,7 @@ class MainWindow extends JFrame {
     // 대시보드 디자인
     // 학습 순서 버튼 만들기
     JPanel dashboardStep(int number, String title, Design.Action action) {
-        JLabel badge = Design.label(String.function valueOf() { [native code] }(number), 15);
+        JLabel badge = Design.label(String.valueOf(number), 15);
         badge.setForeground(Color.WHITE);
         badge.setHorizontalAlignment(SwingConstants.CENTER);
         badge.setOpaque(true);
