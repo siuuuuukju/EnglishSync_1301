@@ -7,8 +7,8 @@ import java.util.*;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
 
-    // SQLite DB 연결, 테이블 4개
 class DB implements AutoCloseable {
+    // 1. SQLite 연결 및 테이블 생성
     private final Connection con;
     private final Path session;
     DB(Path data) throws Exception {
@@ -21,14 +21,14 @@ class DB implements AutoCloseable {
         run("CREATE TABLE IF NOT EXISTS progress (user TEXT REFERENCES users(id), qid TEXT, type TEXT, done INTEGER, day TEXT, seconds REAL, attempts INTEGER, PRIMARY KEY(user,qid))");
         run("CREATE TABLE IF NOT EXISTS mistakes (user TEXT REFERENCES users(id), qid TEXT, reason TEXT, seconds REAL, average REAL, chosen TEXT, choices TEXT, PRIMARY KEY(user,qid))");
     }
-    // DB에 추가 / 수정 / 삭제
+    // 공통 SQL 실행 (추가, 수정, 삭제)
     synchronized void run(String sql, Object... values) {
         try (PreparedStatement st = con.prepareStatement(sql)) {
             for (int i = 0; i < values.length; i++) st.setObject(i + 1, values[i]);
             st.execute();
         } catch (SQLException e) { throw new IllegalStateException("DB 저장 오류: " + e.getMessage(), e); }
     }
-    // DB에서 데이터 조회
+    // 공통 SQL 조회
     synchronized List<String[]> rows(String sql, Object... values) {
         try (PreparedStatement st = con.prepareStatement(sql)) {
             for (int i = 0; i < values.length; i++) st.setObject(i + 1, values[i]);
@@ -43,6 +43,7 @@ class DB implements AutoCloseable {
             return rows;
         } catch (SQLException e) { throw new IllegalStateException("DB 조회 오류: " + e.getMessage(), e); }
     }
+    // 2. users 테이블: 회원가입 / 로그인
     // 아이디랑 비밀번호 조건 확인
     static void validate(String id, char[] password) {
         if (!id.matches("[A-Za-z0-9]{1,20}")) throw new IllegalArgumentException("아이디는 영문·숫자 1~20자로 입력하세요. 한/영 키도 확인하세요.");
@@ -98,6 +99,7 @@ class DB implements AutoCloseable {
     void forget(String user) throws IOException {
         run("UPDATE users SET token='',expires=0 WHERE id=?", user); Files.deleteIfExists(session);
     }
+    // 3. settings 테이블: 사용자 설정
     // 저장된 설정 불러오기
     Profile profile(String user) throws IOException {
         List<String[]> rows = rows("SELECT value FROM settings WHERE user=?", user);
@@ -107,6 +109,7 @@ class DB implements AutoCloseable {
     void save(String user, Profile p) throws IOException {
         run("INSERT INTO settings VALUES(?,?) ON CONFLICT(user) DO UPDATE SET value=excluded.value", user, p.pack());
     }
+    // 4. progress 테이블: 학습 기록
     // 문제별 진행 기록 불러오기
     Map<String, String[]> progress(String user) {
         Map<String, String[]> result = new HashMap<>();
@@ -118,8 +121,8 @@ class DB implements AutoCloseable {
         String[] r = rows("SELECT COALESCE(SUM(seconds),0),COALESCE(SUM(attempts),0) FROM progress WHERE user=? AND type=?", user, q.type).get(0);
         return Double.parseDouble(r[1]) == 0 ? q.limit() / 2.0 : Double.parseDouble(r[0]) / Double.parseDouble(r[1]);
     }
-    // 정오답이랑 오답노트 같이 저장
-    // 문제 풀이 결과 저장
+    // 5. progress + mistakes 테이블: 문제 결과와 오답 저장
+    // 두 테이블을 같이 수정해서 기록이 어긋나지 않게 함
     synchronized String answer(String user, Question q, String chosen, double seconds, double average, List<String> choices) throws SQLException {
         seconds = Math.max(0, Math.min(seconds, q.limit()));
         boolean correct = seconds < q.limit() && chosen.equals(q.answer);
@@ -135,5 +138,6 @@ class DB implements AutoCloseable {
         } catch (RuntimeException | SQLException e) { con.rollback(); throw e; }
         finally { con.setAutoCommit(true); }
     }
+    // DB 연결 종료
     @Override public void close() throws SQLException { con.close(); }
 }
