@@ -47,7 +47,7 @@ class StudySettings extends JPanel {
     // 설정 바꾸면 미리보기 갱신
             void changed() {
                 if (!selectedSchool) { draft.putText("office", ""); draft.putText("code", ""); schoolInfo.setText("수동 입력 학교 · 자동 시험일 조회는 학교 검색 후 가능합니다."); }
-                updatePreview();
+                SwingUtilities.invokeLater(() -> updatePreview());
             }
             public void insertUpdate(DocumentEvent e) { changed(); }
             public void removeUpdate(DocumentEvent e) { changed(); }
@@ -122,14 +122,15 @@ class StudySettings extends JPanel {
             Object chosen = JOptionPane.showInputDialog(app, "학교와 주소를 확인해 주세요.", "학교 선택", JOptionPane.PLAIN_MESSAGE, null, names, names[0]);
             if (chosen == null) return;
             String[] r = rows.get(Arrays.asList(names).indexOf(chosen));
+            // 검색 결과를 반영하는 동안 입력 이벤트가 설정을 지우지 않도록 처리
             selectedSchool = true;
             try {
-                school.setText(r[0]);
                 draft.putText("office", r[1]); draft.putText("code", r[2]); draft.putText("level", r[3]);
+                school.setText(r[0]);
                 level.setSelectedItem(r[3]);
             } finally { selectedSchool = false; }
             schoolInfo.setText("확인됨: " + r[3] + " · " + r[4]);
-            updatePreview();
+            SwingUtilities.invokeLater(() -> updatePreview());
         });
     }
 }
