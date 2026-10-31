@@ -37,7 +37,7 @@ class TextbookManager { // 클래스 정의
             public int compare(Question a, Question b) {
                 return a.id.compareTo(b.id); // 두 문제 번호 비교
             }
-        }); // 값 저장
+        }); // 문제 번호 기준 정렬
         if (books.isEmpty()) throw new IOException("교과서 목록이 비어 있습니다."); // 조건 확인
     }
     Book book(String id) { // 교과서 ID로 교과서 찾기
@@ -71,7 +71,7 @@ class TextbookManager { // 클래스 정의
     }
     // 교과서 정보
     static class Book { // 클래스 정의
-        final String id, level, grade, publisher, author; // 값 저장
+        final String id, level, grade, publisher, author; // 교과서 정보
         Book(String[] r) { id = r[0]; level = r[1]; grade = r[2]; publisher = r[3]; author = r[4]; } // 문자열 배열에 저장
         @Override public String toString() { return author; }
     }
