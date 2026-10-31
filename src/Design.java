@@ -1,3 +1,4 @@
+// 프로그램 화면 디자인과 공통 안내창
 // 버튼, 글자, 카드 등 화면 디자인
 import java.awt.*;
 import java.time.*;
@@ -22,7 +23,7 @@ class Design {
     }
     // 제목 글자 만들기
     static JLabel label(String value, int size) {
-        JLabel label = new JLabel(value); label.setFont(label.getFont().deriveFont(Font.BOLD, size)); label.setForeground(INK); return label;
+        JLabel label = new JLabel(value); label.setFont(label.getFont().deriveFont(Font.BOLD, size)); label.setForeground(INK); return label; // 화면에 보여줄 글자 생성
     }
     // 설명 글자 만들기
     static JTextArea text(String value) {
@@ -32,21 +33,21 @@ class Design {
     }
     // 세로 배치
     static JPanel column(Component... items) {
-        JPanel p = new JPanel() { @Override public Dimension getMaximumSize() { return new Dimension(Integer.MAX_VALUE, getPreferredSize().height); } };
-        p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS)); p.setOpaque(false);
+        JPanel p = new JPanel() { @Override public Dimension getMaximumSize() { return new Dimension(Integer.MAX_VALUE, getPreferredSize().height); } }; // 화면 요소를 넣을 패널 생성
+        p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS)); p.setOpaque(false); // 화면 배치 방식 설정
         for (Component c : items) add(p, c); return p;
     }
     // 간격 넣기
     static void add(JPanel p, Component c) {
         if (c instanceof JComponent) ((JComponent) c).setAlignmentX(Component.LEFT_ALIGNMENT);
-        p.add(c); p.add(Box.createVerticalStrut(12));
+        p.add(c); p.add(Box.createVerticalStrut(12)); // 화면에 요소 추가
     }
     // 가로 배치
     static JPanel row(Component... items) {
         JPanel p = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 2)) {
             @Override public Dimension getMaximumSize() { return new Dimension(Integer.MAX_VALUE, getPreferredSize().height); }
         }; p.setOpaque(false);
-        for (Component c : items) p.add(c);
+        for (Component c : items) p.add(c); // 화면에 요소 추가
         return p;
     }
     // 카드 디자인
@@ -61,9 +62,9 @@ class Design {
     }
     // 버튼 만들기
     static JButton button(String caption, Action action) {
-        JButton b = new JButton(caption); b.setFocusPainted(false); b.setMargin(new Insets(9, 14, 9, 14)); b.setFont(b.getFont().deriveFont(13f)); b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        JButton b = new JButton(caption); b.setFocusPainted(false); b.setMargin(new Insets(9, 14, 9, 14)); b.setFont(b.getFont().deriveFont(13f)); b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)); // 클릭할 버튼 생성
         b.setBorder(new CompoundBorder(new LineBorder(new Color(209, 214, 227)), new EmptyBorder(7, 12, 7, 12)));
-        b.addActionListener(e -> attempt(action)); return b;
+        b.addActionListener(e -> attempt(action)); return b; // 버튼을 누르면 실행할 기능 연결
     }
     // 파란 버튼 만들기
     static JButton primary(String caption, Action action) {
@@ -73,7 +74,7 @@ class Design {
     // 진행률 막대
     static JProgressBar bar(int value, int total) {
         JProgressBar bar = new JProgressBar(0, Math.max(1, total)); bar.setValue(value); bar.setForeground(BLUE);
-        bar.setString(value + " / " + total); bar.setStringPainted(true); bar.setMaximumSize(new Dimension(Integer.MAX_VALUE, 22)); return bar;
+        bar.setString(value + " / " + total); bar.setStringPainted(true); bar.setMaximumSize(new Dimension(Integer.MAX_VALUE, 22)); return bar; // SQL에 문자열 값 넣기
     }
     // 영문 / 숫자만 입력
     static void ascii(JTextField field, JLabel warning, int max) {
@@ -92,7 +93,7 @@ class Design {
     // 오래 걸리는 작업은 따로 실행
     static <T> void work(JFrame owner, String message, Callable<T> task, Consumer<T> done) {
         JDialog wait = new JDialog(owner, "처리 중", false); wait.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
-        wait.add(card(text(message))); wait.pack(); wait.setLocationRelativeTo(owner);
+        wait.add(card(text(message))); wait.pack(); wait.setLocationRelativeTo(owner); // 화면에 요소 추가
         new SwingWorker<T, Void>() {
             @Override protected T doInBackground() throws Exception { return task.call(); }
             @Override protected void done() {
@@ -101,26 +102,26 @@ class Design {
                 catch (Exception e) { error(e.getCause() == null ? e : e.getCause()); }
             }
         }.execute();
-        wait.setVisible(true);
+        wait.setVisible(true); // 창 보이기 설정
     }
     // 날짜 선택 달력
     static LocalDate calendar(JFrame owner, LocalDate initial) {
-        JDialog dialog = new JDialog(owner, "시험일 선택", true); JPanel root = new JPanel(new BorderLayout(8, 8));
-        JPanel dates = new JPanel(new GridLayout(0, 7, 4, 4)); JLabel heading = label("", 18);
+        JDialog dialog = new JDialog(owner, "시험일 선택", true); JPanel root = new JPanel(new BorderLayout(8, 8)); // 화면 요소를 넣을 패널 생성
+        JPanel dates = new JPanel(new GridLayout(0, 7, 4, 4)); JLabel heading = label("", 18); // 화면 요소를 넣을 패널 생성
         LocalDate[] month = {initial.withDayOfMonth(1)}, chosen = {null};
         Runnable draw = () -> {
             dates.removeAll(); heading.setText(month[0].getYear() + "년 " + month[0].getMonthValue() + "월");
-            for (String day : new String[]{"일", "월", "화", "수", "목", "금", "토"}) dates.add(new JLabel(day, SwingConstants.CENTER));
-            for (int i = 0; i < month[0].getDayOfWeek().getValue() % 7; i++) dates.add(new JLabel());
+            for (String day : new String[]{"일", "월", "화", "수", "목", "금", "토"}) dates.add(new JLabel(day, SwingConstants.CENTER)); // 화면에 보여줄 글자 생성
+            for (int i = 0; i < month[0].getDayOfWeek().getValue() % 7; i++) dates.add(new JLabel()); // 화면에 보여줄 글자 생성
             for (int i = 1; i <= month[0].lengthOfMonth(); i++) {
                 LocalDate date = month[0].withDayOfMonth(i); JButton b = button(String.valueOf(i), () -> { chosen[0] = date; dialog.dispose(); });
-                b.setEnabled(!date.isBefore(LocalDate.now()) && !date.isAfter(LocalDate.now().plusDays(10000))); dates.add(b);
+                b.setEnabled(!date.isBefore(LocalDate.now()) && !date.isAfter(LocalDate.now().plusDays(10000))); dates.add(b); // 화면에 요소 추가
             }
-            dates.revalidate(); dates.repaint(); dialog.pack();
+            dates.revalidate(); dates.repaint(); dialog.pack(); // 화면 배치 다시 계산
         };
         root.add(row(button("<", () -> { month[0] = month[0].minusMonths(1); draw.run(); }), heading,
                 button(">", () -> { month[0] = month[0].plusMonths(1); draw.run(); })), BorderLayout.NORTH);
-        root.add(dates); root.setBorder(new EmptyBorder(16, 16, 16, 16)); dialog.add(root); draw.run(); dialog.setLocationRelativeTo(owner); dialog.setVisible(true); return chosen[0];
+        root.add(dates); root.setBorder(new EmptyBorder(16, 16, 16, 16)); dialog.add(root); draw.run(); dialog.setLocationRelativeTo(owner); dialog.setVisible(true); return chosen[0]; // 창 보이기 설정
     }
     // 스크롤 화면
     static class View extends JPanel implements Scrollable {
