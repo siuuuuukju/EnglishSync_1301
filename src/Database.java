@@ -1,5 +1,4 @@
 // SQLite 회원정보와 학습 기록 저장
-// 회원정보, 학습 진행률, 오답노트 저장
 import java.io.*;
 import java.nio.file.*;
 import java.security.*;
