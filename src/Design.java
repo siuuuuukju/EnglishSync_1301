@@ -14,16 +14,30 @@ class Design {
     // 버튼 누르면 실행할 기능
     interface Action { void run() throws Exception; }
     // 오류 나면 안내창 표시
-    static void attempt(Action action) { try { action.run(); } catch (Exception e) { error(e); } }
+    static void attempt(Action action) { // 버튼 기능 실행
+        try {
+            action.run(); // 전달받은 기능 실행
+        } catch (Exception e) {
+            error(e); // 오류 안내
+        }
+    }
     // 오류 메시지 표시
     static void error(Throwable e) {
         e.printStackTrace();
-        String message = e instanceof ClassNotFoundException ? "SQLite JDBC 파일이 없습니다. 처음실행_안내.md의 라이브러리 준비 방법을 확인하세요." : e.getMessage();
+        String message; // 오류 내용
+        if (e instanceof ClassNotFoundException) {
+            message = "SQLite JDBC 파일이 없습니다. 처음실행_안내.md의 라이브러리 준비 방법을 확인하세요.";
+        } else {
+            message = e.getMessage(); // 실제 오류 내용
+        }
         JOptionPane.showMessageDialog(null, text(message == null ? e.toString() : message), "확인해 주세요", JOptionPane.WARNING_MESSAGE);
     }
     // 제목 글자 만들기
     static JLabel label(String value, int size) {
-        JLabel label = new JLabel(value); label.setFont(label.getFont().deriveFont(Font.BOLD, size)); label.setForeground(INK); return label; // 화면에 보여줄 글자 생성
+        JLabel label = new JLabel(value); // 글자 생성
+        label.setFont(label.getFont().deriveFont(Font.BOLD, size)); // 글자 크기 설정
+        label.setForeground(INK); // 글자 색 설정
+        return label; // 만든 글자 가져오기
     }
     // 설명 글자 만들기
     static JTextArea text(String value) {
@@ -34,20 +48,29 @@ class Design {
     // 세로 배치
     static JPanel column(Component... items) {
         JPanel p = new JPanel() { @Override public Dimension getMaximumSize() { return new Dimension(Integer.MAX_VALUE, getPreferredSize().height); } }; // 화면 요소를 넣을 패널 생성
-        p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS)); p.setOpaque(false); // 화면 배치 방식 설정
-        for (Component c : items) add(p, c); return p;
+        p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS)); // 세로 배치
+        p.setOpaque(false); // 배경 투명하게 설정
+        for (Component c : items) { // 화면 요소 하나씩 확인
+            add(p, c); // 패널에 추가
+        }
+        return p; // 만든 패널 가져오기
     }
     // 간격 넣기
     static void add(JPanel p, Component c) {
-        if (c instanceof JComponent) ((JComponent) c).setAlignmentX(Component.LEFT_ALIGNMENT);
-        p.add(c); p.add(Box.createVerticalStrut(12)); // 화면에 요소 추가
+        if (c instanceof JComponent) { // Swing 화면 요소이면
+            ((JComponent) c).setAlignmentX(Component.LEFT_ALIGNMENT); // 왼쪽 정렬
+        }
+        p.add(c); // 화면 요소 추가
+        p.add(Box.createVerticalStrut(12)); // 아래쪽 간격 추가
     }
     // 가로 배치
     static JPanel row(Component... items) {
         JPanel p = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 2)) {
             @Override public Dimension getMaximumSize() { return new Dimension(Integer.MAX_VALUE, getPreferredSize().height); }
         }; p.setOpaque(false);
-        for (Component c : items) p.add(c); // 화면에 요소 추가
+        for (Component c : items) { // 화면 요소 하나씩 확인
+            p.add(c); // 가로 패널에 추가
+        }
         return p;
     }
     // 카드 디자인
@@ -68,12 +91,18 @@ class Design {
     }
     // 파란 버튼 만들기
     static JButton primary(String caption, Action action) {
-        JButton b = button(caption, action); b.setBackground(BLUE); b.setForeground(Color.WHITE); b.setOpaque(true);
-        b.setBorder(new EmptyBorder(9, 15, 9, 15)); return b;
+        JButton b = button(caption, action); // 기본 버튼 생성
+        b.setBackground(BLUE); // 버튼 배경색
+        b.setForeground(Color.WHITE); // 글자 색
+        b.setOpaque(true); // 배경색 표시
+        b.setBorder(new EmptyBorder(9, 15, 9, 15)); // 버튼 안쪽 간격
+        return b; // 버튼 가져오기
     }
     // 진행률 막대
     static JProgressBar bar(int value, int total) {
-        JProgressBar bar = new JProgressBar(0, Math.max(1, total)); bar.setValue(value); bar.setForeground(BLUE);
+        JProgressBar bar = new JProgressBar(0, Math.max(1, total)); // 진행률 막대 생성
+        bar.setValue(value); // 현재 진행값
+        bar.setForeground(BLUE); // 막대 색
         bar.setString(value + " / " + total); bar.setStringPainted(true); bar.setMaximumSize(new Dimension(Integer.MAX_VALUE, 22)); return bar; // SQL에 문자열 값 넣기
     }
     // 영문 / 숫자만 입력
