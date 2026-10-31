@@ -150,7 +150,9 @@ class OnlineService {
     }
     // Supabase 주소랑 키 확인
     String cloudUrl() throws IOException {
-        if (!ready()) throw new IOException("온라인 랭킹 미설정입니다. config.properties와 sql/supabase.sql 안내를 확인하세요.");
+        if (!ready()) { // 서버 설정이 없으면
+            throw new IOException("온라인 랭킹 미설정입니다. config.properties와 sql/supabase.sql 안내를 확인하세요.");
+        }
         String url = config.getProperty("supabase.url").trim().replaceAll("/+$", ""); // 설정값 가져오기
         String key = config.getProperty("supabase.key").trim(); // 설정값 가져오기
         if (key.startsWith("sb_secret_") || (key.split("\\.").length == 3 && new String(Base64.getUrlDecoder().decode(key.split("\\.")[1]), StandardCharsets.UTF_8).contains("service_role")))
@@ -163,7 +165,9 @@ class OnlineService {
     // 로그인 토큰 가져오기
     static String tokenField(String json, String key) throws IOException {
         Matcher m = Pattern.compile("\"" + Pattern.quote(key) + "\"\\s*:\\s*\"([A-Za-z0-9._~+/=\\-]+)\"").matcher(json);
-        if (!m.find()) throw new IOException("온라인 인증 응답의 " + key + " 항목을 확인할 수 없습니다.");
+        if (!m.find()) { // 토큰을 찾지 못했으면
+            throw new IOException("온라인 인증 응답의 " + key + " 항목을 확인할 수 없습니다.");
+        }
         return m.group(1);
     }
     // 보낼 데이터 JSON으로 만들기
@@ -184,7 +188,8 @@ class OnlineService {
     }
     // Supabase 로그인 / 토큰 갱신
     String authenticate(Database db, String user) throws Exception {
-        String base = cloudUrl(); String[] old = db.rows("SELECT cloud_id,cloud_token FROM users WHERE id=?", user).get(0); // 값 가져오기
+        String base = cloudUrl(); // Supabase 주소 가져오기
+        String[] old = db.rows("SELECT cloud_id,cloud_token FROM users WHERE id=?", user).get(0); // 기존 온라인 로그인 정보
         String response = request(base + (old[1].isEmpty() ? "/auth/v1/signup" : "/auth/v1/token?grant_type=refresh_token"),
                 old[1].isEmpty() ? "{\"data\":{}}" : json("refresh_token", old[1]), "", "application/json", true);
         String access = tokenField(response, "access_token"), refresh = tokenField(response, "refresh_token");
@@ -195,11 +200,18 @@ class OnlineService {
     }
     // 안 올린 점수 업로드
     int sync(Database db, ScoreManager scores, String user) throws Exception {
-        String access = authenticate(db, user); List<String[]> rows = scores.all(); int count = 0;
-        for (String[] r : rows) if (r[1].equals(user) && r[13].isEmpty()) {
+        String access = authenticate(db, user); // 온라인 로그인
+        List<String[]> rows = scores.all(); // 저장된 점수 가져오기
+        int count = 0; // 전송한 점수 개수
+        for (String[] r : rows) { // 점수 하나씩 확인
+            if (!r[1].equals(user) || !r[13].isEmpty()) {
+                continue; // 다른 사용자이거나 이미 전송한 점수는 건너뛰기
+            }
             request(cloudUrl() + "/rest/v1/rpc/englishsync_submit", json("p_attempt", r[0], "p_nickname", ScoreManager.mask(user), "p_school", r[3], "p_level", r[4], "p_grade", Integer.parseInt(r[5]),
                     "p_publisher", r[6], "p_author", r[7], "p_units", r[8], "p_correct", Integer.parseInt(r[10]), "p_total", Integer.parseInt(r[11])), access, "application/json", true);
-            r[13] = "yes"; scores.write(rows); count++;
+            r[13] = "yes"; // 전송 완료 표시
+            scores.write(rows); // SQLite에 전송 상태 저장
+            count++; // 전송 개수 증가
         }
         return count;
     }
