@@ -108,7 +108,7 @@ class Database implements AutoCloseable {
         }
         List<String> lines = Files.readAllLines(session);
         if (lines.size() == 2) {
-            List<String[]> found = rows("SELECT id FROM users WHERE id=? AND token=? AND expires>?", lines.get(0), tokenHash(lines.get(1)), Instant.now().getEpochSecond()); // 값 가져오기
+            List<String[]> found = rows("SELECT id FROM users WHERE id=? AND token=? AND expires>?", lines.get(0), tokenHash(lines.get(1)), Instant.now().getEpochSecond()); // 유효한 자동 로그인 정보 조회
             if (!found.isEmpty()) { // 유효한 로그인 정보가 있으면
                 return found.get(0)[0]; // 아이디 가져오기
             }
@@ -146,7 +146,7 @@ class Database implements AutoCloseable {
     }
     // 평균 풀이 시간 계산
     double average(String user, Question q) {
-        String[] r = rows("SELECT COALESCE(SUM(seconds),0),COALESCE(SUM(attempts),0) FROM progress WHERE user=? AND type=?", user, q.type).get(0); // 값 가져오기
+        String[] r = rows("SELECT COALESCE(SUM(seconds),0),COALESCE(SUM(attempts),0) FROM progress WHERE user=? AND type=?", user, q.type).get(0); // 풀이 시간 합계와 시도 횟수 조회
         if (Double.parseDouble(r[1]) == 0) { // 풀이 기록이 없으면
             return q.limit() / 2.0; // 제한시간의 절반을 기준으로 사용
         } else {
