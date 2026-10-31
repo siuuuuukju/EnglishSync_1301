@@ -1,3 +1,4 @@
+// 실전 테스트 점수 기록과 조회
 // 실전 테스트 점수 저장, 로컬 랭킹 관리
 import java.io.*;
 import java.nio.file.*;
@@ -22,7 +23,7 @@ class ScoreManager {
     }
     // 점수 CSV 저장
     synchronized void write(List<String[]> rows) throws IOException {
-        List<String[]> result = new ArrayList<>(); result.add(HEADER); result.addAll(rows); CsvFile.write(file, result);
+        List<String[]> result = new ArrayList<>(); result.add(HEADER); result.addAll(rows); CsvFile.write(file, result); // 화면에 요소 추가
     }
     // 실전 테스트 점수 추가
     synchronized String[] add(String user, StudyProfile p, TextbookManager.Book book, int correct, int total) throws IOException {
@@ -30,7 +31,7 @@ class ScoreManager {
         List<String[]> rows = all();
         String[] score = {UUID.randomUUID().toString(), user, p.scope(), p.schoolKey(), p.get("level"), p.get("grade"), book.publisher, book.author, p.get("units"),
                 String.valueOf(correct * 100 / total), String.valueOf(correct), String.valueOf(total), Instant.now().toString(), ""};
-        rows.add(score); write(rows); return score;
+        rows.add(score); write(rows); return score; // 화면에 요소 추가
     }
     // 이전 점수 찾기
     String[] previous(String user, String scope) throws IOException {
@@ -48,16 +49,16 @@ class ScoreManager {
     List<String[]> local(StudyProfile p, TextbookManager.Book book, boolean school) throws IOException {
         Map<String, String[]> best = new LinkedHashMap<>();
         for (String[] r : all()) {
-            if (!r[4].equals(p.get("level")) || !r[5].equals(p.get("grade")) || !(school ? r[3].equals(p.schoolKey()) : r[6].equals(book.publisher))) continue;
-            if (!best.containsKey(r[1]) || Integer.parseInt(r[9]) >= Integer.parseInt(best.get(r[1])[9])) best.put(r[1], r);
+            if (!r[4].equals(p.get("level")) || !r[5].equals(p.get("grade")) || !(school ? r[3].equals(p.schoolKey()) : r[6].equals(book.publisher))) continue; // 값 가져오기
+            if (!best.containsKey(r[1]) || Integer.parseInt(r[9]) >= Integer.parseInt(best.get(r[1])[9])) best.put(r[1], r); // 값 저장
         }
         List<String[]> list = new ArrayList<>(best.values());
         list.sort((a, b) -> Integer.compare(Integer.parseInt(b[9]), Integer.parseInt(a[9])));
         List<String[]> result = new ArrayList<>(); int rank = 0, last = -1;
         for (int i = 0; i < list.size(); i++) {
-            String[] r = list.get(i); int score = Integer.parseInt(r[9]);
+            String[] r = list.get(i); int score = Integer.parseInt(r[9]); // 값 가져오기
             if (score != last) rank = i + 1;
-            result.add(new String[]{String.valueOf(rank), r[1], mask(r[1]), r[9]}); last = score;
+            result.add(new String[]{String.valueOf(rank), r[1], mask(r[1]), r[9]}); last = score; // 화면에 요소 추가
         }
         return result;
     }
