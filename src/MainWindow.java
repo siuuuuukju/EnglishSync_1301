@@ -340,15 +340,21 @@ class MainWindow extends JFrame {
             if (list.size() < 5) { JOptionPane.showMessageDialog(this, "랭킹 테스트에는 유형별 5문제씩 필요해요. " + type + " 문제는 현재 " + list.size() + "개입니다. 범위를 늘려 주세요."); return; }
             Collections.shuffle(list); test.addAll(list.subList(0, 5)); // 문제 순서 섞기
         }
-        Collections.shuffle(test); startQuiz(test, "랭킹", null); // 문제 순서 섞기
+        Collections.shuffle(test); // 실전 테스트 문제 순서 섞기
+        startQuiz(test, "랭킹", null); // 실전 테스트 시작
     }
     // 퀴즈 시작
     void startQuiz(List<Question> list, String mode, List<String> fixedChoices) {
-        QuizScreen next = new QuizScreen(this, list, mode, fixedChoices); quiz = next; page(next, true); next.begin();
+        QuizScreen next = new QuizScreen(this, list, mode, fixedChoices); // 퀴즈 화면 만들기
+        quiz = next; // 현재 퀴즈 저장
+        page(next, true); // 퀴즈 화면 표시
+        next.begin(); // 타이머 시작
     }
     // 퀴즈 끝나면 결과 처리
     void finishQuiz(String mode, int correct, int total) throws Exception {
-        if (quiz != null) quiz.finished = true;
+        if (quiz != null) { // 퀴즈 화면이 있으면
+            quiz.finished = true; // 퀴즈 완료 표시
+        }
         if (mode.equals("오답")) { quiz = null; mistakes("전체"); return; }
         if (!mode.equals("랭킹")) {
             quiz = null; JOptionPane.showMessageDialog(this, "학습 완료! " + total + "문제 중 " + correct + "문제 정답입니다.\n틀린 문제는 오답노트에서 다시 풀어 보세요."); dashboard(); return;
