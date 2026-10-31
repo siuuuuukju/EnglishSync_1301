@@ -21,9 +21,15 @@ class StudySettings extends JPanel {
     final JButton next;
     boolean changing, selectedSchool;
     StudySettings(MainWindow app, StudyProfile draft) {
-        super(new BorderLayout()); this.app = app; this.draft = draft;
-        school.setText(draft.get("school")); level.setSelectedItem(draft.get("level")); grade.setSelectedItem(draft.get("grade"));
-        units.setOpaque(false); preview.setRows(3); preview.setMaximumSize(new Dimension(Integer.MAX_VALUE, 78));
+        super(new BorderLayout()); // 화면 배치
+        this.app = app; // 메인 창 저장
+        this.draft = draft; // 학습 설정 저장
+        school.setText(draft.get("school")); // 학교 이름 가져오기
+        level.setSelectedItem(draft.get("level")); // 학교급 가져오기
+        grade.setSelectedItem(draft.get("grade")); // 학년 가져오기
+        units.setOpaque(false); // 단원 선택 영역 배경 설정
+        preview.setRows(3); // 미리보기 줄 수
+        preview.setMaximumSize(new Dimension(Integer.MAX_VALUE, 78)); // 미리보기 최대 높이
         next = Design.primary("다음: 시험일 입력 →", () -> {
             if (school.getText().trim().length() < 2 || school.getText().length() > 80) throw new IllegalArgumentException("학교 이름은 2~80자로 입력하세요.");
             TextbookManager.Book book = (TextbookManager.Book) author.getSelectedItem();
@@ -39,7 +45,10 @@ class StudySettings extends JPanel {
         publisher.addActionListener(e -> { if (!changing) authors(); }); author.addActionListener(e -> { if (!changing) lessons(); });
         author.setRenderer(new DefaultListCellRenderer() {
             @Override public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean selected, boolean focus) {
-                TextbookManager.Book b = value instanceof TextbookManager.Book ? (TextbookManager.Book) value : null;
+                TextbookManager.Book b = null; // 교과서 정보
+                if (value instanceof TextbookManager.Book) {
+                    b = (TextbookManager.Book) value; // 교과서 객체로 변환
+                }
                 return super.getListCellRendererComponent(list, b == null ? "" : b.author + (app.catalog.units(b.id).isEmpty() ? " (데이터 없음)" : ""), index, selected, focus);
             }
         });
@@ -72,21 +81,41 @@ class StudySettings extends JPanel {
     }
     // 출판사 목록
     void publishers() {
-        changing = true; publisher.removeAllItems();
+        changing = true; // 목록 수정 중 표시
+        publisher.removeAllItems(); // 이전 출판사 목록 지우기
         Set<String> names = new LinkedHashSet<>();
-        for (TextbookManager.Book b : app.catalog.books) if (b.level.equals(level.getSelectedItem()) && b.grade.equals(grade.getSelectedItem())) names.add(b.publisher);
-        for (String name : names) publisher.addItem(name);
+        for (TextbookManager.Book b : app.catalog.books) { // 교과서 하나씩 확인
+            if (b.level.equals(level.getSelectedItem()) && b.grade.equals(grade.getSelectedItem())) {
+                names.add(b.publisher); // 학교급과 학년이 맞는 출판사 추가
+            }
+        }
+        for (String name : names) {
+            publisher.addItem(name); // 출판사 선택창에 추가
+        }
         TextbookManager.Book saved = app.catalog.book(draft.get("book")); if (saved != null && names.contains(saved.publisher)) publisher.setSelectedItem(saved.publisher);
-        changing = false; authors();
+        changing = false; // 목록 수정 완료
+        authors(); // 저자 목록 변경
     }
     // 저자 목록
     void authors() {
-        changing = true; author.removeAllItems();
-        for (TextbookManager.Book b : app.catalog.books)
-            if (b.level.equals(level.getSelectedItem()) && b.grade.equals(grade.getSelectedItem()) && b.publisher.equals(publisher.getSelectedItem())) author.addItem(b);
+        changing = true; // 목록 수정 중 표시
+        author.removeAllItems(); // 이전 저자 목록 지우기
+        for (TextbookManager.Book b : app.catalog.books) { // 교과서 하나씩 확인
+            if (b.level.equals(level.getSelectedItem()) && b.grade.equals(grade.getSelectedItem())
+                    && b.publisher.equals(publisher.getSelectedItem())) {
+                author.addItem(b); // 조건에 맞는 저자 추가
+            }
+        }
         TextbookManager.Book saved = app.catalog.book(draft.get("book"));
-        if (saved != null) for (int i = 0; i < author.getItemCount(); i++) if (author.getItemAt(i).id.equals(saved.id)) author.setSelectedIndex(i);
-        changing = false; lessons();
+        if (saved != null) {
+            for (int i = 0; i < author.getItemCount(); i++) { // 저자 목록 확인
+                if (author.getItemAt(i).id.equals(saved.id)) {
+                    author.setSelectedIndex(i); // 저장한 저자 선택
+                }
+            }
+        }
+        changing = false; // 목록 수정 완료
+        lessons(); // 단원 목록 변경
     }
     // 단원 목록
     void lessons() {
@@ -101,7 +130,13 @@ class StudySettings extends JPanel {
     }
     // 선택한 단원 저장
     String selectedUnits() {
-        StringJoiner result = new StringJoiner(";"); for (String key : checks.keySet()) if (checks.get(key).isSelected()) result.add(key); return result.toString();
+        StringJoiner result = new StringJoiner(";"); // 선택한 단원을 묶을 공간
+        for (String key : checks.keySet()) { // 단원 하나씩 확인
+            if (checks.get(key).isSelected()) {
+                result.add(key); // 체크한 단원만 추가
+            }
+        }
+        return result.toString(); // 선택한 단원 가져오기
     }
     // 문제 수 미리보기
     void updatePreview() {
