@@ -55,9 +55,12 @@ class Database implements AutoCloseable {
     // 2. users 테이블: 회원가입 / 로그인
     // 아이디랑 비밀번호 조건 확인
     static void validate(String id, char[] password) {
-        if (!id.matches("[A-Za-z0-9]{1,20}")) throw new IllegalArgumentException("아이디는 영문·숫자 1~20자로 입력하세요. 한/영 키도 확인하세요.");
-        if (!new String(password).matches("(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]{4,64}"))
+        if (!id.matches("[A-Za-z0-9]{1,20}")) { // 아이디 형식 확인
+            throw new IllegalArgumentException("아이디는 영문·숫자 1~20자로 입력하세요. 한/영 키도 확인하세요.");
+        }
+        if (!new String(password).matches("(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]{4,64}")) { // 비밀번호 형식 확인
             throw new IllegalArgumentException("비밀번호는 영문과 숫자를 모두 포함한 4~64자입니다. 기호와 한글은 사용할 수 없습니다.");
+        }
     }
     // 로그인용 랜덤 토큰 만들기
     static String randomToken() {
@@ -78,7 +81,9 @@ class Database implements AutoCloseable {
     // 회원가입 정보 저장
     void join(String id, char[] password) throws Exception {
         validate(id, password);
-        if (!rows("SELECT id FROM users WHERE id=?", id).isEmpty()) throw new IllegalArgumentException("이미 사용 중인 아이디입니다.");
+        if (!rows("SELECT id FROM users WHERE id=?", id).isEmpty()) { // 중복 아이디 확인
+            throw new IllegalArgumentException("이미 사용 중인 아이디입니다.");
+        }
         String salt = randomToken(); // 비밀번호 보호용 무작위 값
         run("INSERT INTO users(id,hash,salt) VALUES(?,?,?)", id, hash(password, salt), salt); // 회원정보 저장
     }
@@ -98,11 +103,15 @@ class Database implements AutoCloseable {
     }
     // 자동 로그인 확인
     String autoLogin() throws Exception {
-        if (!Files.exists(session)) return "";
+        if (!Files.exists(session)) { // 로그인 유지 파일이 없으면
+            return ""; // 로그인 화면으로 이동
+        }
         List<String> lines = Files.readAllLines(session);
         if (lines.size() == 2) {
             List<String[]> found = rows("SELECT id FROM users WHERE id=? AND token=? AND expires>?", lines.get(0), tokenHash(lines.get(1)), Instant.now().getEpochSecond()); // 값 가져오기
-            if (!found.isEmpty()) return found.get(0)[0]; // 값 가져오기
+            if (!found.isEmpty()) { // 유효한 로그인 정보가 있으면
+                return found.get(0)[0]; // 아이디 가져오기
+            }
         }
         Files.deleteIfExists(session); // 잘못된 로그인 유지 파일 삭제
         return ""; // 자동 로그인 실패
