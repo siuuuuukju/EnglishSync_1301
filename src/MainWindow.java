@@ -87,19 +87,19 @@ class MainWindow extends JFrame {
                 done++; // 푼 문제 개수 증가
             }
         }
-        Design.add(menu, Design.bar(done, all.size())); // 화면에 항목 추가
+        Design.add(menu, Design.bar(done, all.size())); // 학습 진행률 막대 추가
         int percent = 0; // 전체 진행률
         if (!all.isEmpty()) {
             percent = done * 100 / all.size(); // 푼 문제 비율 계산
         }
         Design.add(menu, Design.text("전체 진행률 " + percent + "%")); // 진행률 표시
-        Design.add(menu, Design.button("대시보드", () -> go(this::dashboard))); // 화면에 항목 추가
+        Design.add(menu, Design.button("대시보드", () -> go(this::dashboard))); // 대시보드 이동 버튼
         for (String type : TYPES) { // 학습 유형 하나씩 확인
             Design.add(menu, Design.button(type + " 학습", () -> go(() -> study(type)))); // 학습 버튼 추가
         }
-        Design.add(menu, Design.button("오답노트", () -> go(() -> mistakes("전체")))); // 화면에 항목 추가
-        Design.add(menu, Design.button("실전 랭킹 테스트", () -> go(this::rankTest))); // 화면에 항목 추가
-        Design.add(menu, Design.button("랭킹 보기", () -> go(() -> rankings(null)))); // 화면에 항목 추가
+        Design.add(menu, Design.button("오답노트", () -> go(() -> mistakes("전체")))); // 오답노트 이동 버튼
+        Design.add(menu, Design.button("실전 랭킹 테스트", () -> go(this::rankTest))); // 실전 테스트 이동 버튼
+        Design.add(menu, Design.button("랭킹 보기", () -> go(() -> rankings(null)))); // 랭킹 화면 이동 버튼
         JPanel bottom = Design.column(
                 Design.button("모드 변경", () -> go(() -> days(StudyProfile.unpack(profile.pack()), false))),
                 Design.button("범위 설정 변경", () -> go(this::settings)),
@@ -125,7 +125,9 @@ class MainWindow extends JFrame {
         char echo = password.getEchoChar(); show.addActionListener(e -> password.setEchoChar(show.isSelected() ? (char) 0 : echo)); // 버튼을 누르면 실행할 기능 연결
         JPanel form = Design.card(Design.label(join ? "회원가입" : "로그인", 23), Design.label("아이디", 14), id, Design.label("비밀번호", 14), password, show,
                 Design.text("아이디: 영문·숫자 1~20자\n비밀번호: 영문과 숫자를 모두 포함한 4~64자"), warning);
-        if (!join) Design.add(form, remember); // 화면에 항목 추가
+        if (!join) { // 로그인 화면이면
+            Design.add(form, remember); // 자동 로그인 체크박스 추가
+        }
         Design.add(form, Design.primary(join ? "가입하기" : "로그인", () -> {
             String name = id.getText(); char[] pass = password.getPassword(); // 입력한 글자 가져오기
             Design.work(this, join ? "회원 정보를 저장하고 있어요." : "로그인 정보를 확인하고 있어요.", () -> {
@@ -137,7 +139,9 @@ class MainWindow extends JFrame {
             }));
         }));
         Design.add(form, Design.button(join ? "로그인으로 돌아가기" : "처음이라면 회원가입", () -> login(!join))); // 화면에 항목 추가
-        Design.add(page, form); Design.add(page, Design.text("회원·오답은 이 컴퓨터에 저장됩니다. 다른 PC와 계정 자체가 동기화되는 방식은 아닙니다.")); page(page, false); // 화면에 항목 추가
+        Design.add(page, form); // 로그인 입력 영역 추가
+        Design.add(page, Design.text("회원·오답은 이 컴퓨터에 저장됩니다. 다른 PC와 계정 자체가 동기화되는 방식은 아닙니다.")); // 저장 안내
+        page(page, false); // 로그인 화면 표시
     }
     // 로그인 후 화면 선택
     void enter(String name) throws Exception {
@@ -265,9 +269,9 @@ class MainWindow extends JFrame {
         Design.add(steps, dashboardStep(4, "실전 랭킹 테스트 15문제"
                 + (scores.completedToday(user, profile.scope()) ? "    ✓ 완료" : ""), this::rankTest));
         Design.add(p, Design.label("오늘의 맞춤 학습 순서", 19)); // 화면에 항목 추가
-        Design.add(p, steps); // 화면에 항목 추가
+        Design.add(p, steps); // 오늘의 학습 순서 표시
         Design.add(p, Design.label("학습 콘텐츠", 19)); // 화면에 항목 추가
-        Design.add(p, cards); // 화면에 항목 추가
+        Design.add(p, cards); // 유형별 학습 카드 표시
         int[] counts = counts(wrong);
         TextbookManager.Book book = catalog.book(profile.get("book")); // 저장된 값 가져오기
         String school = myRank(scores.local(profile, book, true), user);
@@ -285,7 +289,7 @@ class MainWindow extends JFrame {
         JPanel bottom = new JPanel(new GridLayout(1, 2, 14, 0)); // 화면 요소를 넣을 패널 생성
         bottom.setOpaque(false);
         bottom.add(summary); bottom.add(rivals); // 패널에 항목 추가
-        Design.add(p, bottom); // 화면에 항목 추가
+        Design.add(p, bottom); // 요약 카드 영역 추가
         Design.add(p, Design.text("샘플출판사의 문제는 직접 만든 예제이며 실제 교과서 내용이 아닙니다.")); // 화면에 항목 추가
         page(p, true);
     }
