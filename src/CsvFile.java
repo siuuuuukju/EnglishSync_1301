@@ -1,5 +1,4 @@
 // CSV 파일 읽기와 쓰기
-// CSV 파일 읽기와 저장
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
