@@ -161,7 +161,8 @@ class ScoreManager {
         list.sort((a, b) -> Integer.compare(Integer.parseInt(b[9]), Integer.parseInt(a[9])));
         List<String[]> result = new ArrayList<>(); int rank = 0, last = -1;
         for (int i = 0; i < list.size(); i++) {
-            String[] r = list.get(i); int score = Integer.parseInt(r[9]); // 값 가져오기
+            String[] r = list.get(i); // 현재 랭킹 기록
+            int score = Integer.parseInt(r[9]); // 현재 점수
             if (score != last) rank = i + 1;
             result.add(new String[]{String.valueOf(rank), r[1], mask(r[1]), r[9]}); // 순위 결과 추가
             last = score; // 이전 점수 기억
