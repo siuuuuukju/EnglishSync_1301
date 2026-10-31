@@ -1,3 +1,4 @@
+// CSV 파일 읽기와 쓰기
 // CSV 파일 읽기와 저장
 import java.io.*;
 import java.nio.charset.StandardCharsets;
@@ -25,9 +26,9 @@ class CsvFile {
                 else if (i + 1 < text.length() && text.charAt(i + 1) == '"') { cell.append('"'); i++; }
                 else { quoted = false; closed = true; }
             } else if (c == ',' || c == '\n' || c == '\r') {
-                row.add(cell.toString()); cell.setLength(0); closed = false;
+                row.add(cell.toString()); cell.setLength(0); closed = false; // 화면에 요소 추가
                 if (c != ',') {
-                    if (row.size() > 1 || !row.get(0).isBlank()) rows.add(row.toArray(new String[0]));
+                    if (row.size() > 1 || !row.get(0).isBlank()) rows.add(row.toArray(new String[0])); // 화면에 요소 추가
                     row = new ArrayList<>();
                     if (c == '\r' && i + 1 < text.length() && text.charAt(i + 1) == '\n') i++;
                 }
@@ -39,14 +40,14 @@ class CsvFile {
         }
         if (quoted) throw new IOException("CSV의 큰따옴표가 닫히지 않았습니다.");
         if (cell.length() > 0 || closed || !row.isEmpty()) {
-            row.add(cell.toString()); rows.add(row.toArray(new String[0]));
+            row.add(cell.toString()); rows.add(row.toArray(new String[0])); // 화면에 요소 추가
         }
         return rows;
     }
     // 값에 쉼표나 큰따옴표가 있어도 안전한 CSV 한 줄을 만든다.
     static String line(String... cells) {
         StringJoiner line = new StringJoiner(",");
-        for (String c : cells) line.add("\"" + c.replace("\"", "\"\"") + "\"");
+        for (String c : cells) line.add("\"" + c.replace("\"", "\"\"") + "\""); // 화면에 요소 추가
         return line + "\n";
     }
     // 여러 행을 CSV 파일로 저장한다.
