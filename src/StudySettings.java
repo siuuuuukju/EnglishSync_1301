@@ -19,7 +19,7 @@ class StudySettings extends JPanel {
     final JTextArea preview = Design.text("자료를 선택해 주세요.");
     final JLabel schoolInfo = new JLabel("학교 검색 또는 직접 입력이 가능합니다.");
     final JButton next;
-    boolean changing, selectedSchool;
+    boolean changing, selectedSchool, searching;
     StudySettings(MainWindow app, StudyProfile draft) {
         super(new BorderLayout()); // 화면 배치
         this.app = app; // 메인 창 저장
@@ -149,23 +149,62 @@ class StudySettings extends JPanel {
     }
     // 학교 검색
     void search() {
-        String keyword = school.getText().trim();
-        if (keyword.length() < 2) { JOptionPane.showMessageDialog(app, "학교 이름을 2자 이상 입력하세요."); return; }
-        Design.work(app, "나이스에서 학교를 찾고 있어요.", () -> app.online.schools(keyword), rows -> {
-            if (rows.isEmpty()) { JOptionPane.showMessageDialog(app, "검색 결과가 없어요. 학교 이름을 직접 입력해도 됩니다."); return; }
-            String[] names = new String[rows.size()]; for (int i = 0; i < names.length; i++) names[i] = rows.get(i)[0] + " · " + rows.get(i)[4];
-            Object chosen = JOptionPane.showInputDialog(app, "학교와 주소를 확인해 주세요.", "학교 선택", JOptionPane.PLAIN_MESSAGE, null, names, names[0]);
-            if (chosen == null) return;
-            String[] r = rows.get(Arrays.asList(names).indexOf(chosen));
-            // 검색 결과를 반영하는 동안 입력 이벤트가 설정을 지우지 않도록 처리
-            selectedSchool = true;
-            try {
-                draft.putText("office", r[1]); draft.putText("code", r[2]); draft.putText("level", r[3]);
-                school.setText(r[0]);
-                level.setSelectedItem(r[3]);
-            } finally { selectedSchool = false; }
-            schoolInfo.setText("확인됨: " + r[3] + " · " + r[4]);
-            SwingUtilities.invokeLater(() -> updatePreview());
-        });
+        String keyword = school.getText().trim(); // 검색할 학교 이름
+        if (keyword.length() < 2) {
+            JOptionPane.showMessageDialog(app, "학교 이름을 2자 이상 입력하세요.");
+            return;
+        }
+        if (searching) {
+            return; // 검색 중에는 다시 실행하지 않기
+        }
+        searching = true; // 검색 시작
+        schoolInfo.setText("학교 검색 중..."); // 현재 화면에 상태 표시
+        new SwingWorker<List<String[]>, Void>() {
+            @Override protected List<String[]> doInBackground() throws Exception {
+                return app.online.schools(keyword); // 다른 스레드에서 학교 검색
+            }
+            @Override protected void done() {
+                searching = false; // 검색 종료
+                try {
+                    List<String[]> rows = get(); // 검색 결과 가져오기
+                    if (rows.isEmpty()) {
+                        schoolInfo.setText("검색 결과 없음 · 직접 입력 가능");
+                        JOptionPane.showMessageDialog(app, "검색 결과가 없어요. 학교 이름을 직접 입력해도 됩니다.");
+                        return;
+                    }
+                    String[] names = new String[rows.size()]; // 학교 선택 목록
+                    for (int i = 0; i < names.length; i++) {
+                        names[i] = rows.get(i)[0] + " · " + rows.get(i)[4];
+                    }
+                    Object chosen = JOptionPane.showInputDialog(app, "학교와 주소를 확인해 주세요.",
+                            "학교 선택", JOptionPane.PLAIN_MESSAGE, null, names, names[0]);
+                    if (chosen == null) {
+                        schoolInfo.setText("학교 선택 취소");
+                        return;
+                    }
+                    String[] r = rows.get(Arrays.asList(names).indexOf(chosen)); // 선택한 학교
+                    selectedSchool = true; // 입력 이벤트 중 설정 보호
+                    try {
+                        draft.putText("office", r[1]);
+                        draft.putText("code", r[2]);
+                        draft.putText("level", r[3]);
+                        school.setText(r[0]);
+                        level.setSelectedItem(r[3]);
+                    } finally {
+                        selectedSchool = false;
+                    }
+                    schoolInfo.setText("확인됨: " + r[3] + " · " + r[4]);
+                    SwingUtilities.invokeLater(() -> updatePreview()); // 미리보기 갱신
+                } catch (Exception e) {
+                    schoolInfo.setText("학교 검색 실패 · 다시 검색하거나 직접 입력");
+                    Throwable cause = e.getCause();
+                    if (cause == null) {
+                        JOptionPane.showMessageDialog(app, "학교 검색 오류: " + e.getMessage());
+                    } else {
+                        JOptionPane.showMessageDialog(app, "학교 검색 오류: " + cause.getMessage());
+                    }
+                }
+            }
+        }.execute(); // 검색 시작
     }
 }
