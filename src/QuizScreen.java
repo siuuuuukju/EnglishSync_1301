@@ -25,21 +25,37 @@ class QuizScreen extends JPanel {
     Design.Action retry;
     // QuizScreen 기능
     QuizScreen(MainWindow app, List<Question> questions, String mode, List<String> fixedChoices) {
-        super(new BorderLayout()); this.app = app; this.questions = questions; this.mode = mode; this.fixedChoices = fixedChoices;
+        super(new BorderLayout()); // 화면 배치 설정
+        this.app = app; // 메인 창 저장
+        this.questions = questions; // 문제 목록 저장
+        this.mode = mode; // 문제풀이 모드 저장
+        this.fixedChoices = fixedChoices; // 기존 보기 저장
         timer = new javax.swing.Timer(100, e -> {
-            double seconds = elapsed(); updateClock(seconds);
-            if (seconds >= current().limit()) finish("");
+            double seconds = elapsed(); // 지난 시간 계산
+            updateClock(seconds); // 화면에 시간 표시
+            if (seconds >= current().limit()) { // 제한시간이 지났으면
+                finish(""); // 시간 초과 처리
+            }
         });
         render();
     }
     // 현재 문제 가져오기
-    Question current() { return questions.get(index); }
+    Question current() { // 현재 문제 가져오기
+        return questions.get(index);
+    }
     // 풀이 시간 계산
-    double elapsed() { return (System.nanoTime() - started) / 1_000_000_000.0; }
+    double elapsed() { // 문제 풀이 시간 계산
+        return (System.nanoTime() - started) / 1_000_000_000.0;
+    }
     // 타이머 정지
-    void stop() { timer.stop(); }
+    void stop() { // 타이머 정지
+        timer.stop();
+    }
     // 타이머 시작
-    void begin() { started = System.nanoTime(); timer.start(); }
+    void begin() { // 타이머 시작
+        started = System.nanoTime(); // 시작 시간 저장
+        timer.start(); // 시간 측정 시작
+    }
     // 남은 시간 표시
     void updateClock(double seconds) {
         double time = Math.min(seconds, current().limit());
@@ -48,7 +64,11 @@ class QuizScreen extends JPanel {
     }
     // 문제 화면 표시
     void render() {
-        removeAll(); locked = false; saved = false; answers.clear(); Question q = current(); // 목록 비우기
+        removeAll(); // 이전 문제 화면 비우기
+        locked = false; // 답변 잠금 해제
+        saved = false; // 저장 상태 초기화
+        answers.clear(); // 이전 정답 버튼 목록 비우기
+        Question q = current(); // 현재 문제 가져오기
         JPanel p = Design.page(mode.equals("랭킹") ? "실전 랭킹 테스트" : app.profile.get("mode") + " · " + mode,
                 "문제 " + (index + 1) + " / " + questions.size() + " · " + q.unit + (q.star ? " · * 핵심 문제" : ""));
         clock = Design.label("스톱워치 00:00 / 제한 " + q.limit() + "초", 18); timeBar = new JProgressBar(0, q.limit() * 10); timeBar.setValue(q.limit() * 10); timeBar.setForeground(Design.BLUE);
@@ -60,7 +80,11 @@ class QuizScreen extends JPanel {
             types.add(tab); // 화면에 요소 추가
         }
         Design.add(p, types); Design.add(p, Design.card(Design.label(q.type + " 문제", 16), Design.text(q.text))); // 화면에 요소 추가
-        choices = fixedChoices == null || !fixedChoices.contains(q.answer) ? q.choices(app.catalog.questions) : new ArrayList<>(fixedChoices);
+        if (fixedChoices == null || !fixedChoices.contains(q.answer)) { // 저장된 보기를 사용할 수 없으면
+            choices = q.choices(app.catalog.questions); // 새 보기 만들기
+        } else {
+            choices = new ArrayList<>(fixedChoices); // 저장된 보기 사용
+        }
         for (int i = 0; i < choices.size(); i++) {
             String choice = choices.get(i); JButton button = Design.button((i + 1) + ".  " + choice, () -> finish(choice)); // 값 가져오기
             button.setHorizontalAlignment(SwingConstants.LEFT); button.setMaximumSize(new Dimension(Integer.MAX_VALUE, 45)); answers.add(button); Design.add(p, button); // 화면에 요소 추가
@@ -80,14 +104,20 @@ class QuizScreen extends JPanel {
     }
     // 정답 확인하고 결과 저장
     void finish(String chosen) {
-        if (locked) return;
+        if (locked) { // 이미 정답을 확인했으면
+            return; // 중복 제출 방지
+        }
         double seconds = Math.min(elapsed(), current().limit()); locked = true; stop(); updateClock(seconds);
-        for (JButton b : answers) b.setEnabled(false);
+        for (JButton b : answers) { // 정답 버튼 하나씩 확인
+            b.setEnabled(false); // 답변 버튼 비활성화
+        }
         retry = () -> {
             if (saved) return;
             Question q = current(); double average = app.db.average(app.user, q);
             String reason = app.db.answer(app.user, q, chosen, seconds, average, choices);
-            if (reason.isEmpty()) correct++;
+            if (reason.isEmpty()) { // 정답이면
+                correct++; // 맞힌 문제 수 증가
+            }
             feedback.setText((reason.isEmpty() ? "정답이에요!" : "오답 · " + reason + " (시간 기준 추정)")
                     + String.format(" · 풀이 %.1f초 / 이전 평균 %.1f초", seconds, average)
                     + "\n정답: " + q.answer + "\n" + q.explanation);
