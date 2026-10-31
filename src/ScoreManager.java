@@ -1,5 +1,4 @@
 // 실전 테스트 점수 기록과 조회
-// 실전 테스트 점수 저장, 로컬 랭킹 관리
 import java.io.*; // 파일 오류 처리
 import java.nio.file.*; // 기존 점수 파일 위치 확인
 import java.time.*; // 점수 기록 날짜
