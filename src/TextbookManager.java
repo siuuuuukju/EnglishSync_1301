@@ -31,22 +31,42 @@ class TextbookManager {
                 }
             }
         }
-        questions.sort(Comparator.comparing(q -> q.id));
+        // 문제 번호 순서대로 정렬
+        Collections.sort(questions, new Comparator<Question>() {
+            @Override
+            public int compare(Question a, Question b) {
+                return a.id.compareTo(b.id); // 두 문제 번호 비교
+            }
+        });
         if (books.isEmpty()) throw new IOException("교과서 목록이 비어 있습니다.");
     }
-    Book book(String id) { for (Book b : books) if (b.id.equals(id)) return b; return null; }
+    Book book(String id) { // 교과서 ID로 교과서 찾기
+        for (Book b : books) {
+            if (b.id.equals(id)) {
+                return b;
+            }
+        }
+        return null; // 일치하는 교과서가 없을 때
+    }
     // 선택한 범위 문제 찾기
     List<Question> selected(StudyProfile p, String type) {
         List<Question> result = new ArrayList<>();
         List<String> units = Arrays.asList(p.get("units").split(";"));
-        for (Question q : questions)
-            if (q.book.equals(p.get("book")) && units.contains(q.unit) && (type.isEmpty() || q.type.equals(type))) result.add(q);
+        for (Question q : questions) { // 문제를 하나씩 확인
+            if (q.book.equals(p.get("book")) && units.contains(q.unit) && (type.isEmpty() || q.type.equals(type))) {
+                result.add(q); // 선택한 범위에 맞는 문제 추가
+            }
+        }
         return result;
     }
     // 단원 목록 가져오기
     Map<String, String> units(String book) {
         Map<String, String> result = new TreeMap<>();
-        for (Question q : questions) if (q.book.equals(book)) result.put(q.unit, q.title);
+        for (Question q : questions) { // 문제를 하나씩 확인
+            if (q.book.equals(book)) {
+                result.put(q.unit, q.title); // 단원 이름 저장
+            }
+        }
         return result;
     }
     // 교과서 정보
