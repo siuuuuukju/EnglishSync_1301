@@ -128,11 +128,11 @@ class OnlineService {
     }
     // 학교 시험 일정 찾기
     String[] exam(StudyProfile p) throws Exception {
-        if (p.get("code").isEmpty()) throw new IOException("학교 검색 결과에서 학교를 먼저 선택하세요. 직접 날짜 입력도 가능합니다."); // 값 가져오기
+        if (p.get("code").isEmpty()) throw new IOException("학교 검색 결과에서 학교를 먼저 선택하세요. 직접 날짜 입력도 가능합니다."); // 저장된 값 가져오기
         DateTimeFormatter fmt = DateTimeFormatter.BASIC_ISO_DATE;
         String query = "&ATPT_OFCDC_SC_CODE=" + enc(p.get("office")) + "&SD_SCHUL_CODE=" + enc(p.get("code"))
                 + "&AA_FROM_YMD=" + LocalDate.now().format(fmt) + "&AA_TO_YMD=" + LocalDate.now().plusDays(365).format(fmt);
-        return nearestExam(neis("SchoolSchedule", query), Integer.parseInt(p.get("grade")), LocalDate.now()); // 값 가져오기
+        return nearestExam(neis("SchoolSchedule", query), Integer.parseInt(p.get("grade")), LocalDate.now()); // 저장된 값 가져오기
     }
     // 가장 가까운 시험일 선택
     static String[] nearestExam(List<Element> rows, int grade, LocalDate today) {
@@ -173,7 +173,7 @@ class OnlineService {
     // 보낼 데이터 JSON으로 만들기
     static String json(Object... pairs) {
         StringJoiner j = new StringJoiner(",", "{", "}");
-        for (int i = 0; i < pairs.length; i += 2) j.add(quote(pairs[i].toString()) + ":" + (pairs[i + 1] instanceof Number ? pairs[i + 1] : quote(pairs[i + 1].toString()))); // 화면에 요소 추가
+        for (int i = 0; i < pairs.length; i += 2) j.add(quote(pairs[i].toString()) + ":" + (pairs[i + 1] instanceof Number ? pairs[i + 1] : quote(pairs[i + 1].toString()))); // 패널에 항목 추가
         return j.toString();
     }
     // JSON 특수문자 처리
@@ -219,7 +219,7 @@ class OnlineService {
     List<String[]> ranking(Database db, String user, StudyProfile p, TextbookManager.Book book, boolean school) throws Exception {
         String access = authenticate(db, user);
         List<String[]> rows = CsvFile.parse(request(cloudUrl() + "/rest/v1/rpc/englishsync_ranking", json("p_scope", school ? "school" : "publisher", "p_value", school ? p.schoolKey() : book.publisher,
-                "p_level", p.get("level"), "p_grade", Integer.parseInt(p.get("grade"))), access, "text/csv", true)); // 값 가져오기
+                "p_level", p.get("level"), "p_grade", Integer.parseInt(p.get("grade"))), access, "text/csv", true)); // 저장된 값 가져오기
         if (rows.isEmpty() || !Arrays.equals(rows.remove(0), new String[]{"rank", "player_id", "nickname", "score"})) throw new IOException("온라인 랭킹 헤더가 다릅니다. 제공된 SQL을 확인하세요.");
         for (String[] r : rows) { // 랭킹 기록 하나씩 확인
             if (r.length != 4) { // 열 개수가 다르면
