@@ -15,28 +15,39 @@ abstract class Question {
     abstract int limit();
     // 문제 종류에 맞는 객체 만들기
     static Question make(String book, String[] r) {
-        switch (r[3]) {
-            case "어휘": return new WordQuestion(book, r);
-            case "본문": return new PassageQuestion(book, r);
-            case "문법": return new GrammarQuestion(book, r);
-            default: throw new IllegalArgumentException("유형은 어휘, 본문, 문법 중 하나여야 합니다.");
+        if (r[3].equals("어휘")) { // 어휘 문제이면
+            return new WordQuestion(book, r);
+        } else if (r[3].equals("본문")) { // 본문 문제이면
+            return new PassageQuestion(book, r);
+        } else if (r[3].equals("문법")) { // 문법 문제이면
+            return new GrammarQuestion(book, r);
+        } else {
+            throw new IllegalArgumentException("유형은 어휘, 본문, 문법 중 하나여야 합니다.");
         }
     }
     // 객관식 보기 만들기
     List<String> choices(List<Question> all) {
         List<String> others = new ArrayList<>();
-        for (Question q : all)
+        for (Question q : all) { // 문제를 하나씩 확인
             if (q.book.equals(book) && q.unit.equals(unit) && q.type.equals(type)
-                    && !q.answer.equals(answer) && !others.contains(q.answer)) others.add(q.answer); // 화면에 요소 추가
+                    && !q.answer.equals(answer) && !others.contains(q.answer)) {
+                others.add(q.answer); // 같은 단원과 유형의 다른 정답 추가
+            }
+        }
         Collections.shuffle(others); // 문제 순서 섞기
         List<String> result = new ArrayList<>(others.subList(0, Math.min(3, others.size())));
-        result.add(answer); Collections.shuffle(result); // 화면에 요소 추가
+        result.add(answer); // 정답도 보기에 추가
+        Collections.shuffle(result); // 보기 순서 섞기
         return result;
     }
     // 풀이 시간으로 오답 원인 구분
     static String reason(double seconds, double average, int limit) {
         if (seconds >= limit) return "시간 초과";
-        return seconds > average ? "개념 미숙" : "기초 암기 부족";
+        if (seconds > average) { // 평균보다 오래 걸렸으면
+            return "개념 미숙";
+        } else {
+            return "기초 암기 부족";
+        }
     }
     // 오답 원인별 조언
     static String advice(String reason) {
