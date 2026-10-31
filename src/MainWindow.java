@@ -44,8 +44,14 @@ class MainWindow extends JFrame {
     }
     // 퀴즈 중에 이동할 때 확인
     void go(Design.Action action) throws Exception {
-        if (quiz != null && !quiz.finished && JOptionPane.showConfirmDialog(this,
-                "이미 푼 문제는 저장됩니다. 진행 중인 퀴즈를 나갈까요?", "학습 이동", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) return;
+        if (quiz != null && !quiz.finished) { // 퀴즈가 진행 중이면
+            int choice = JOptionPane.showConfirmDialog(this,
+                    "이미 푼 문제는 저장됩니다. 진행 중인 퀴즈를 나갈까요?",
+                    "학습 이동", JOptionPane.YES_NO_OPTION); // 이동 여부 확인
+            if (choice != JOptionPane.YES_OPTION) {
+                return; // 이동 취소
+            }
+        }
         if (quiz != null) {
             quiz.stop(); // 진행 중인 타이머 정지
         }
@@ -82,7 +88,11 @@ class MainWindow extends JFrame {
             }
         }
         Design.add(menu, Design.bar(done, all.size())); // 화면에 요소 추가
-        Design.add(menu, Design.text("전체 진행률 " + (all.isEmpty() ? 0 : done * 100 / all.size()) + "%")); // 화면에 요소 추가
+        int percent = 0; // 전체 진행률
+        if (!all.isEmpty()) {
+            percent = done * 100 / all.size(); // 푼 문제 비율 계산
+        }
+        Design.add(menu, Design.text("전체 진행률 " + percent + "%")); // 진행률 표시
         Design.add(menu, Design.button("대시보드", () -> go(this::dashboard))); // 화면에 요소 추가
         for (String type : TYPES) { // 학습 유형 하나씩 확인
             Design.add(menu, Design.button(type + " 학습", () -> go(() -> study(type)))); // 학습 버튼 추가
@@ -132,9 +142,13 @@ class MainWindow extends JFrame {
     // 로그인 후 화면 선택
     void enter(String name) throws Exception {
         user = name; profile = db.profile(user);
-        if (catalog.book(profile.get("book")) == null || catalog.selected(profile, "").isEmpty()) settings(); // 값 가져오기
-        else if (profile.days() < 0) days(StudyProfile.unpack(profile.pack()), true);
-        else dashboard();
+        if (catalog.book(profile.get("book")) == null || catalog.selected(profile, "").isEmpty()) {
+            settings(); // 학습 설정 화면
+        } else if (profile.days() < 0) {
+            days(StudyProfile.unpack(profile.pack()), true); // 시험일 다시 설정
+        } else {
+            dashboard(); // 대시보드 이동
+        }
     }
     // 교과서 설정 화면
     void settings() throws Exception { page(new StudySettings(this, StudyProfile.unpack(profile.pack())), false); }
@@ -182,7 +196,11 @@ class MainWindow extends JFrame {
     List<String[]> currentMistakes() {
         Set<String> ids = new HashSet<>(); for (Question q : catalog.selected(profile, "")) ids.add(q.id); // 화면에 요소 추가
         List<String[]> result = new ArrayList<>();
-        for (String[] row : db.rows("SELECT qid,reason,seconds,average,chosen,choices FROM mistakes WHERE user=? ORDER BY rowid DESC", user)) if (ids.contains(row[0])) result.add(row); // 화면에 요소 추가
+        for (String[] row : db.rows("SELECT qid,reason,seconds,average,chosen,choices FROM mistakes WHERE user=? ORDER BY rowid DESC", user)) {
+            if (ids.contains(row[0])) {
+                result.add(row); // 현재 범위의 오답만 추가
+            }
+        }
         return result;
     }
     // 현재 공부 범위 표시
@@ -297,10 +315,20 @@ class MainWindow extends JFrame {
     // 안 푼 문제부터 출제
     void study(String type) {
         List<Question> list = catalog.selected(profile, type); Map<String, String[]> progress = db.progress(user);
-        List<Question> pending = new ArrayList<>(); for (Question q : list) if (!solved(progress, q)) pending.add(q); // 화면에 요소 추가
-        if (!pending.isEmpty()) list = pending;
+        List<Question> pending = new ArrayList<>(); // 아직 안 푼 문제 목록
+        for (Question q : list) {
+            if (!solved(progress, q)) {
+                pending.add(q); // 안 푼 문제 추가
+            }
+        }
+        if (!pending.isEmpty()) {
+            list = pending; // 안 푼 문제 먼저 사용
+        }
         if (profile.cram()) list.sort(Comparator.comparing(q -> !q.star));
-        if (list.isEmpty()) { JOptionPane.showMessageDialog(this, "이 범위에는 " + type + " 문제가 없습니다."); return; }
+        if (list.isEmpty()) { // 문제가 없으면
+            JOptionPane.showMessageDialog(this, "이 범위에는 " + type + " 문제가 없습니다.");
+            return;
+        }
         int goal = profile.target(type, catalog.selected(profile, type).size());
         startQuiz(new ArrayList<>(list.subList(0, Math.min(goal, list.size()))), "학습", null);
     }
@@ -349,7 +377,10 @@ class MainWindow extends JFrame {
             Design.add(card, Design.row(toggle, Design.primary("다시 풀기", () -> startQuiz(Collections.singletonList(q), "오답", Arrays.asList(CsvFile.parse(r[5]).get(0)))))); Design.add(card, explanation); // 화면에 요소 추가
             card.setMaximumSize(new Dimension(Integer.MAX_VALUE, card.getPreferredSize().height)); Design.add(p, card); // 화면에 요소 추가
         }
-        if (shown == 0) Design.add(p, Design.card(Design.text("이 분류에는 오답이 없어요. 맞힌 문제는 오답노트에서 자동으로 지워집니다."))); page(p, true); // 화면에 요소 추가
+        if (shown == 0) {
+            Design.add(p, Design.card(Design.text("이 분류에는 오답이 없어요. 맞힌 문제는 오답노트에서 자동으로 지워집니다."))); // 빈 목록 안내
+        }
+        page(p, true); // 오답노트 화면 표시
     }
     // rankTable 기능
     JComponent rankTable(List<String[]> rows, String myId) {
