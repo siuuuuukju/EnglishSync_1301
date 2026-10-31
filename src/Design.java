@@ -42,8 +42,14 @@ class Design {
     // 설명 글자 만들기
     static JTextArea text(String value) {
         JTextArea a = new JTextArea(value, Math.max(1, Math.min(12, value.length() / 57 + value.split("\n", -1).length)), 48);
-        a.setEditable(false); a.setFocusable(false); a.setOpaque(false); a.setLineWrap(true); a.setWrapStyleWord(true); a.setForeground(INK);
-        a.setMaximumSize(new Dimension(Integer.MAX_VALUE, a.getPreferredSize().height + 8)); return a;
+        a.setEditable(false); // 글자 수정 막기
+        a.setFocusable(false); // 입력 선택 막기
+        a.setOpaque(false); // 배경 투명하게 설정
+        a.setLineWrap(true); // 긴 글자 줄바꿈
+        a.setWrapStyleWord(true); // 단어 기준 줄바꿈
+        a.setForeground(INK); // 글자 색
+        a.setMaximumSize(new Dimension(Integer.MAX_VALUE, a.getPreferredSize().height + 8)); // 글자 영역 높이
+        return a; // 만든 글자 영역 가져오기
     }
     // 세로 배치
     static JPanel column(Component... items) {
@@ -75,13 +81,20 @@ class Design {
     }
     // 카드 디자인
     static JPanel card(Component... items) {
-        JPanel p = column(items); p.setOpaque(true); p.setBackground(Color.WHITE);
+        JPanel p = column(items); // 세로 패널 생성
+        p.setOpaque(true); // 배경색 표시
+        p.setBackground(Color.WHITE); // 흰색 배경
         p.setBorder(new CompoundBorder(new LineBorder(new Color(223, 226, 237)), new EmptyBorder(19, 21, 9, 21)));
-        p.setMaximumSize(new Dimension(Integer.MAX_VALUE, p.getPreferredSize().height)); return p;
+        p.setMaximumSize(new Dimension(Integer.MAX_VALUE, p.getPreferredSize().height)); // 카드 높이
+        return p; // 카드 가져오기
     }
     // 기본 화면
     static JPanel page(String title, String subtitle) {
-        JPanel p = column(label(title, 25), text(subtitle)); p.setBorder(new EmptyBorder(24, 26, 18, 26)); p.setBackground(BG); p.setOpaque(true); return p;
+        JPanel p = column(label(title, 25), text(subtitle)); // 제목과 설명 추가
+        p.setBorder(new EmptyBorder(24, 26, 18, 26)); // 안쪽 여백
+        p.setBackground(BG); // 배경색
+        p.setOpaque(true); // 배경색 표시
+        return p; // 화면 가져오기
     }
     // 버튼 만들기
     static JButton button(String caption, Action action) {
@@ -103,16 +116,24 @@ class Design {
         JProgressBar bar = new JProgressBar(0, Math.max(1, total)); // 진행률 막대 생성
         bar.setValue(value); // 현재 진행값
         bar.setForeground(BLUE); // 막대 색
-        bar.setString(value + " / " + total); bar.setStringPainted(true); bar.setMaximumSize(new Dimension(Integer.MAX_VALUE, 22)); return bar; // SQL에 문자열 값 넣기
+        bar.setString(value + " / " + total); // 진행률 숫자 표시
+        bar.setStringPainted(true); // 글자 표시 설정
+        bar.setMaximumSize(new Dimension(Integer.MAX_VALUE, 22)); // 막대 높이
+        return bar; // 진행률 막대 가져오기
     }
     // 영문 / 숫자만 입력
     static void ascii(JTextField field, JLabel warning, int max) {
-        Timer timer = new Timer(3000, e -> warning.setText(" ")); timer.setRepeats(false);
+        Timer timer = new Timer(3000, e -> warning.setText(" ")); // 3초 뒤 경고 문구 지우기
+        timer.setRepeats(false); // 한 번만 실행
         ((AbstractDocument) field.getDocument()).setDocumentFilter(new DocumentFilter() {
             @Override public void replace(FilterBypass fb, int start, int count, String value, AttributeSet attrs) throws BadLocationException {
-                if (value == null) value = "";
+                if (value == null) { // 입력값이 없으면
+                    value = ""; // 빈 글자로 변경
+                }
                 if (!value.matches("[A-Za-z0-9]*") || fb.getDocument().getLength() - count + value.length() > max) {
-                    warning.setText("영문·숫자만 " + max + "자까지 입력하세요. 한/영 키를 확인하세요."); timer.restart(); return;
+                    warning.setText("영문·숫자만 " + max + "자까지 입력하세요. 한/영 키를 확인하세요."); // 입력 오류 안내
+                    timer.restart(); // 경고 표시 시간 다시 시작
+                    return; // 입력 중단
                 }
                 super.replace(fb, start, count, value, attrs);
             }
@@ -121,14 +142,25 @@ class Design {
     }
     // 오래 걸리는 작업은 따로 실행
     static <T> void work(JFrame owner, String message, Callable<T> task, Consumer<T> done) {
-        JDialog wait = new JDialog(owner, "처리 중", false); wait.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
-        wait.add(card(text(message))); wait.pack(); wait.setLocationRelativeTo(owner); // 화면에 요소 추가
+        JDialog wait = new JDialog(owner, "처리 중", false); // 처리 중 안내창
+        wait.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE); // 작업 중 닫기 막기
+        wait.add(card(text(message))); // 안내 문구 추가
+        wait.pack(); // 안내창 크기 맞추기
+        wait.setLocationRelativeTo(owner); // 창 가운데 배치
         new SwingWorker<T, Void>() {
             @Override protected T doInBackground() throws Exception { return task.call(); }
             @Override protected void done() {
                 wait.dispose();
-                try { done.accept(get()); }
-                catch (Exception e) { error(e.getCause() == null ? e : e.getCause()); }
+                try {
+                    done.accept(get()); // 작업 결과 화면에 표시
+                } catch (Exception e) {
+                    Throwable cause = e.getCause(); // 실제 오류 확인
+                    if (cause == null) {
+                        error(e); // 오류 안내
+                    } else {
+                        error(cause); // 원래 오류 안내
+                    }
+                }
             }
         }.execute();
         wait.setVisible(true); // 창 보이기 설정
