@@ -1,3 +1,4 @@
+// 학교, 교과서, 시험일 등 학습 설정 정보
 // 시험 D-day, 학습 모드, 하루 학습량 설정
 import java.io.*;
 import java.time.*;
@@ -6,6 +7,7 @@ import java.util.*;
 
     // 사용자 설정 관리
 class StudyProfile extends Properties {
+    // StudyProfile 기능
     StudyProfile() {
         setProperty("level", "고등학교"); setProperty("grade", "1");
         setProperty("exam", LocalDate.now().plusDays(7).toString()); setProperty("mode", "핵심 벼락치기");
