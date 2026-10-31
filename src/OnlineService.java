@@ -26,16 +26,27 @@ class OnlineService {
         if (Files.exists(file)) try (Reader r = Files.newBufferedReader(file)) { config.load(r); }
     }
     // Supabase 설정 확인
-    boolean ready() { return !config.getProperty("supabase.url", "").isBlank() && !config.getProperty("supabase.key", "").trim().isBlank(); }
+    boolean ready() { // Supabase 설정 확인
+        String url = config.getProperty("supabase.url", ""); // 서버 주소
+        String key = config.getProperty("supabase.key", "").trim(); // 인증키
+        return !url.isBlank() && !key.isBlank(); // 두 값이 있으면 사용 가능
+    }
     // 서버에 요청 보내기
     String request(String url, String body, String token, String accept, boolean cloud) throws Exception {
         HttpRequest.Builder b = HttpRequest.newBuilder(URI.create(url))
                 .timeout(Duration.ofSeconds(12))
                 .header("Accept", cloud ? accept : "*/*")
                 .header("User-Agent", "curl/8.0");
-        if (cloud) b.header("apikey", config.getProperty("supabase.key", "").trim()); // 설정값 가져오기
-        if (!token.isEmpty()) b.header("Authorization", "Bearer " + token);
-        if (body != null) b.header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(body));
+        if (cloud) { // Supabase 요청이면
+            b.header("apikey", config.getProperty("supabase.key", "").trim()); // 인증키 추가
+        }
+        if (!token.isEmpty()) { // 로그인 토큰이 있으면
+            b.header("Authorization", "Bearer " + token); // 토큰 추가
+        }
+        if (body != null) { // 보낼 데이터가 있으면
+            b.header("Content-Type", "application/json"); // JSON 형식 설정
+            b.POST(HttpRequest.BodyPublishers.ofString(body)); // 데이터 전송
+        }
         HttpResponse<String> r = client.send(b.build(), HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
         if (r.statusCode() < 200 || r.statusCode() >= 300) {
             throw new IOException("HTTP " + r.statusCode()
@@ -44,51 +55,75 @@ class OnlineService {
         return r.body();
     }
     // 검색어 URL 형식으로 바꾸기
-    static String enc(String s) { return URLEncoder.encode(s, StandardCharsets.UTF_8); }
+    static String enc(String s) { // 검색어를 URL 형식으로 변경
+        return URLEncoder.encode(s, StandardCharsets.UTF_8);
+    }
     // 나이스 XML 결과 읽기
     static List<Element> xmlRows(String xml) throws Exception {
         DocumentBuilderFactory f = DocumentBuilderFactory.newInstance();
         f.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
         f.setFeature("http://xml.org/sax/features/external-general-entities", false);
         f.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
-        f.setXIncludeAware(false); f.setExpandEntityReferences(false);
+        f.setXIncludeAware(false); // 외부 XML 포함 방지
+        f.setExpandEntityReferences(false); // 외부 엔티티 확장 방지
         Document doc = f.newDocumentBuilder().parse(new InputSource(new StringReader(xml)));
         NodeList codes = doc.getElementsByTagName("CODE");
         for (int i = 0; i < codes.getLength(); i++) {
             String code = codes.item(i).getTextContent();
-            if (code.equals("INFO-200")) return new ArrayList<>();
-            if (!code.equals("INFO-000")) throw new IOException("나이스 응답 " + code + ": 인증키 또는 요청 조건을 확인하세요.");
+            if (code.equals("INFO-200")) { // 검색 결과가 없으면
+                return new ArrayList<>();
+            }
+            if (!code.equals("INFO-000")) { // 정상 응답이 아니면
+                throw new IOException("나이스 응답 " + code + ": 인증키 또는 요청 조건을 확인하세요.");
+            }
         }
-        List<Element> rows = new ArrayList<>(); NodeList nodes = doc.getElementsByTagName("row");
-        for (int i = 0; i < nodes.getLength(); i++) rows.add((Element) nodes.item(i)); // 화면에 요소 추가
+        List<Element> rows = new ArrayList<>(); // 검색 결과 목록
+        NodeList nodes = doc.getElementsByTagName("row"); // XML의 행 목록
+        for (int i = 0; i < nodes.getLength(); i++) { // 결과를 하나씩 확인
+            rows.add((Element) nodes.item(i)); // 결과 목록에 추가
+        }
         return rows;
     }
     // XML에서 필요한 값 가져오기
     static String field(Element e, String key) {
-        NodeList list = e.getElementsByTagName(key); return list.getLength() == 0 ? "" : list.item(0).getTextContent();
+        NodeList list = e.getElementsByTagName(key); // XML 항목 찾기
+        if (list.getLength() == 0) { // 항목이 없으면
+            return "";
+        } else {
+            return list.item(0).getTextContent(); // 항목 내용 가져오기
+        }
     }
     // 나이스 결과 여러 페이지 불러오기
     // 나이스 결과 합치기
     List<Element> neis(String service, String query) throws Exception {
         String key = config.getProperty("neis.key", "").trim(); // 설정값 가져오기
-        if (key.isEmpty()) throw new IOException("나이스 인증키가 없습니다.");
+        if (key.isEmpty()) { // 인증키가 없으면
+            throw new IOException("나이스 인증키가 없습니다.");
+        }
         String base = config.getProperty("neis.url", "https://open.neis.go.kr/hub/");
-        if (!base.endsWith("/")) base += "/";
+        if (!base.endsWith("/")) { // 주소 끝에 슬래시가 없으면
+            base += "/"; // 슬래시 추가
+        }
         List<Element> all = new ArrayList<>();
         for (int page = 1; page <= 10; page++) {
             String url = base + service + "?KEY=" + enc(key) + "&Type=xml&pIndex=" + page
                     + "&pSize=100" + query;
             List<Element> rows = xmlRows(request(url, null, "", "application/xml", false));
             all.addAll(rows);
-            if (rows.size() < 100) break;
+            if (rows.size() < 100) { // 마지막 페이지이면
+                break; // 반복 종료
+            }
         }
         return all;
     }
     // 중학교 / 고등학교 검색
     List<String[]> schools(String name) throws Exception {
         List<String[]> result = new ArrayList<>();
-        for (Element e : neis("schoolInfo", "&SCHUL_NM=" + enc(name)))
-            if (field(e, "SCHUL_KND_SC_NM").matches("중학교|고등학교")) result.add(new String[]{field(e, "SCHUL_NM"), field(e, "ATPT_OFCDC_SC_CODE"), field(e, "SD_SCHUL_CODE"), field(e, "SCHUL_KND_SC_NM"), field(e, "ORG_RDNMA")}); // 화면에 요소 추가
+        for (Element e : neis("schoolInfo", "&SCHUL_NM=" + enc(name))) { // 검색된 학교 하나씩 확인
+            if (field(e, "SCHUL_KND_SC_NM").matches("중학교|고등학교")) { // 중학교 또는 고등학교이면
+                result.add(new String[]{field(e, "SCHUL_NM"), field(e, "ATPT_OFCDC_SC_CODE"), field(e, "SD_SCHUL_CODE"), field(e, "SCHUL_KND_SC_NM"), field(e, "ORG_RDNMA")}); // 학교 정보 저장
+            }
+        }
         return result;
     }
     // 학교 시험 일정 찾기
@@ -174,7 +209,11 @@ class OnlineService {
         List<String[]> rows = CsvFile.parse(request(cloudUrl() + "/rest/v1/rpc/englishsync_ranking", json("p_scope", school ? "school" : "publisher", "p_value", school ? p.schoolKey() : book.publisher,
                 "p_level", p.get("level"), "p_grade", Integer.parseInt(p.get("grade"))), access, "text/csv", true)); // 값 가져오기
         if (rows.isEmpty() || !Arrays.equals(rows.remove(0), new String[]{"rank", "player_id", "nickname", "score"})) throw new IOException("온라인 랭킹 헤더가 다릅니다. 제공된 SQL을 확인하세요.");
-        for (String[] r : rows) if (r.length != 4) throw new IOException("온라인 랭킹 응답 형식이 다릅니다. 제공된 SQL을 확인하세요.");
+        for (String[] r : rows) { // 랭킹 기록 하나씩 확인
+            if (r.length != 4) { // 열 개수가 다르면
+                throw new IOException("온라인 랭킹 응답 형식이 다릅니다. 제공된 SQL을 확인하세요.");
+            }
+        }
         return rows;
     }
 }
