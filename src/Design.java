@@ -141,7 +141,7 @@ class Design {
     }
     // 오래 걸리는 작업은 따로 실행
     static <T> void work(JFrame owner, String message, Callable<T> task, Consumer<T> done) {
-        JDialog wait = new JDialog(owner, "처리 중", false); // 처리 중 안내창
+        JDialog wait = new JDialog(owner, "처리 중", true); // 처리 중 안내창
         wait.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE); // 작업 중 닫기 막기
         wait.add(card(text(message))); // 안내 문구 추가
         wait.pack(); // 안내창 크기 맞추기
