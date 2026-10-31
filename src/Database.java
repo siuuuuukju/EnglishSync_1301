@@ -15,10 +15,12 @@ class Database implements AutoCloseable {
     private final Path session;
     // Database 기능
     Database(Path data) throws Exception {
-        Files.createDirectories(data); session = data.resolve("session.txt");
+        Files.createDirectories(data); // 데이터 폴더 만들기
+        session = data.resolve("session.txt"); // 로그인 유지 파일 위치
         Class.forName("org.sqlite.JDBC");
         con = DriverManager.getConnection("jdbc:sqlite:" + data.resolve("englishsync.db")); // SQLite 연결
-        run("PRAGMA foreign_keys=ON"); run("PRAGMA busy_timeout=5000");
+        run("PRAGMA foreign_keys=ON"); // 연결된 테이블 관계 확인
+        run("PRAGMA busy_timeout=5000"); // DB가 사용 중이면 잠시 대기
         run("CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, hash TEXT NOT NULL, salt TEXT NOT NULL, token TEXT DEFAULT '', expires INTEGER DEFAULT 0, cloud_id TEXT DEFAULT '', cloud_token TEXT DEFAULT '')");
         run("CREATE TABLE IF NOT EXISTS settings (user TEXT PRIMARY KEY REFERENCES users(id), value TEXT NOT NULL)");
         run("CREATE TABLE IF NOT EXISTS progress (user TEXT REFERENCES users(id), qid TEXT, type TEXT, done INTEGER, day TEXT, seconds REAL, attempts INTEGER, PRIMARY KEY(user,qid))");
@@ -27,7 +29,9 @@ class Database implements AutoCloseable {
     // 공통 SQL 실행 (추가, 수정, 삭제)
     synchronized void run(String sql, Object... values) {
         try (PreparedStatement st = con.prepareStatement(sql)) {
-            for (int i = 0; i < values.length; i++) st.setObject(i + 1, values[i]);
+            for (int i = 0; i < values.length; i++) { // 전달한 값 하나씩 확인
+                st.setObject(i + 1, values[i]); // SQL 빈칸에 값 넣기
+            }
             st.execute();
         } catch (SQLException e) { throw new IllegalStateException("DB 저장 오류: " + e.getMessage(), e); }
     }
@@ -39,8 +43,10 @@ class Database implements AutoCloseable {
             try (ResultSet rs = st.executeQuery()) {
                 while (rs.next()) {
                     String[] row = new String[rs.getMetaData().getColumnCount()];
-                    for (int i = 0; i < row.length; i++) row[i] = Objects.toString(rs.getString(i + 1), "");
-                    rows.add(row); // 화면에 요소 추가
+                    for (int i = 0; i < row.length; i++) { // 결과 열 하나씩 읽기
+                        row[i] = Objects.toString(rs.getString(i + 1), ""); // 문자열로 저장
+                    }
+                    rows.add(row); // 조회 결과 목록에 추가
                 }
             }
             return rows;
@@ -55,7 +61,8 @@ class Database implements AutoCloseable {
     }
     // 로그인용 랜덤 토큰 만들기
     static String randomToken() {
-        byte[] bytes = new byte[32]; new SecureRandom().nextBytes(bytes);
+        byte[] bytes = new byte[32]; // 인증값을 저장할 배열
+        new SecureRandom().nextBytes(bytes); // 무작위 인증값 만들기
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
     // 비밀번호 해시 처리
@@ -72,7 +79,8 @@ class Database implements AutoCloseable {
     void join(String id, char[] password) throws Exception {
         validate(id, password);
         if (!rows("SELECT id FROM users WHERE id=?", id).isEmpty()) throw new IllegalArgumentException("이미 사용 중인 아이디입니다.");
-        String salt = randomToken(); run("INSERT INTO users(id,hash,salt) VALUES(?,?,?)", id, hash(password, salt), salt);
+        String salt = randomToken(); // 비밀번호 보호용 무작위 값
+        run("INSERT INTO users(id,hash,salt) VALUES(?,?,?)", id, hash(password, salt), salt); // 회원정보 저장
     }
     // 비밀번호 확인 후 로그인
     void login(String id, char[] password, boolean remember) throws Exception {
@@ -96,17 +104,23 @@ class Database implements AutoCloseable {
             List<String[]> found = rows("SELECT id FROM users WHERE id=? AND token=? AND expires>?", lines.get(0), tokenHash(lines.get(1)), Instant.now().getEpochSecond()); // 값 가져오기
             if (!found.isEmpty()) return found.get(0)[0]; // 값 가져오기
         }
-        Files.deleteIfExists(session); return "";
+        Files.deleteIfExists(session); // 잘못된 로그인 유지 파일 삭제
+        return ""; // 자동 로그인 실패
     }
     // 로그아웃 처리
     void forget(String user) throws IOException {
-        run("UPDATE users SET token='',expires=0 WHERE id=?", user); Files.deleteIfExists(session);
+        run("UPDATE users SET token='',expires=0 WHERE id=?", user); // 로그인 유지 해제
+        Files.deleteIfExists(session); // 로그인 유지 파일 삭제
     }
     // 3. settings 테이블: 사용자 설정
     // 저장된 설정 불러오기
     StudyProfile profile(String user) throws IOException {
         List<String[]> rows = rows("SELECT value FROM settings WHERE user=?", user);
-        return rows.isEmpty() ? new StudyProfile() : StudyProfile.unpack(rows.get(0)[0]); // 값 가져오기
+        if (rows.isEmpty()) { // 저장된 설정이 없으면
+            return new StudyProfile(); // 기본 설정 사용
+        } else {
+            return StudyProfile.unpack(rows.get(0)[0]); // 저장된 설정 불러오기
+        }
     }
     // 학습 설정 저장
     void save(String user, StudyProfile p) throws IOException {
@@ -116,13 +130,19 @@ class Database implements AutoCloseable {
     // 문제별 진행 기록 불러오기
     Map<String, String[]> progress(String user) {
         Map<String, String[]> result = new HashMap<>();
-        for (String[] row : rows("SELECT qid,done,day FROM progress WHERE user=?", user)) result.put(row[0], row); // 값 저장
+        for (String[] row : rows("SELECT qid,done,day FROM progress WHERE user=?", user)) { // 진행 기록 하나씩 확인
+            result.put(row[0], row); // 문제 번호별 진행 기록 저장
+        }
         return result;
     }
     // 평균 풀이 시간 계산
     double average(String user, Question q) {
         String[] r = rows("SELECT COALESCE(SUM(seconds),0),COALESCE(SUM(attempts),0) FROM progress WHERE user=? AND type=?", user, q.type).get(0); // 값 가져오기
-        return Double.parseDouble(r[1]) == 0 ? q.limit() / 2.0 : Double.parseDouble(r[0]) / Double.parseDouble(r[1]);
+        if (Double.parseDouble(r[1]) == 0) { // 풀이 기록이 없으면
+            return q.limit() / 2.0; // 제한시간의 절반을 기준으로 사용
+        } else {
+            return Double.parseDouble(r[0]) / Double.parseDouble(r[1]); // 평균 풀이 시간 계산
+        }
     }
     // 5. progress + mistakes 테이블: 문제 결과와 오답 저장
     // 두 테이블을 같이 수정해서 기록이 어긋나지 않게 함
