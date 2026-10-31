@@ -305,12 +305,15 @@ class MainWindow extends JFrame {
     static int[] counts(List<String[]> rows) {
         int[] c = new int[3]; // 오답 원인별 개수
         for (String[] r : rows) { // 오답 하나씩 확인
-            if (r[1].equals("개념 미숙")) {
-                c[0]++; // 개념 미숙
-            } else if (r[1].equals("기초 암기 부족")) {
-                c[1]++; // 암기 부족
-            } else {
-                c[2]++; // 시간 초과
+            switch (r[1]) { // 오답 원인 구분
+                case "개념 미숙":
+                    c[0]++; // 개념 미숙
+                    break;
+                case "기초 암기 부족":
+                    c[1]++; // 암기 부족
+                    break;
+                default:
+                    c[2]++; // 시간 초과 등 나머지
             }
         }
         return c; // 오답 개수 가져오기
