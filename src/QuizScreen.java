@@ -72,14 +72,17 @@ class QuizScreen extends JPanel {
         JPanel p = Design.page(mode.equals("랭킹") ? "실전 랭킹 테스트" : app.profile.get("mode") + " · " + mode,
                 "문제 " + (index + 1) + " / " + questions.size() + " · " + q.unit + (q.star ? " · * 핵심 문제" : ""));
         clock = Design.label("스톱워치 00:00 / 제한 " + q.limit() + "초", 18); timeBar = new JProgressBar(0, q.limit() * 10); timeBar.setValue(q.limit() * 10); timeBar.setForeground(Design.BLUE);
-        Design.add(p, Design.bar(index, questions.size())); Design.add(p, clock); Design.add(p, timeBar); // 화면에 항목 추가
+        Design.add(p, Design.bar(index, questions.size())); // 문제 진행률 표시
+        Design.add(p, clock); // 풀이 시간 표시
+        Design.add(p, timeBar); // 남은 시간 막대 표시
         JPanel types = Design.row();
         for (String type : MainWindow.TYPES) {
             JButton tab = Design.button(type, () -> app.go(() -> app.study(type))); tab.setEnabled(mode.equals("학습"));
             if (q.type.equals(type)) { tab.setForeground(Design.BLUE); tab.setBorder(new javax.swing.border.LineBorder(Design.BLUE, 2)); }
             types.add(tab); // 패널에 항목 추가
         }
-        Design.add(p, types); Design.add(p, Design.card(Design.label(q.type + " 문제", 16), Design.text(q.text))); // 화면에 항목 추가
+        Design.add(p, types); // 문제 유형 버튼 추가
+        Design.add(p, Design.card(Design.label(q.type + " 문제", 16), Design.text(q.text))); // 문제 내용 표시
         if (fixedChoices == null || !fixedChoices.contains(q.answer)) { // 저장된 보기를 사용할 수 없으면
             choices = q.choices(app.catalog.questions); // 새 보기 만들기
         } else {
@@ -87,20 +90,28 @@ class QuizScreen extends JPanel {
         }
         for (int i = 0; i < choices.size(); i++) {
             String choice = choices.get(i); JButton button = Design.button((i + 1) + ".  " + choice, () -> finish(choice)); // 저장된 값 가져오기
-            button.setHorizontalAlignment(SwingConstants.LEFT); button.setMaximumSize(new Dimension(Integer.MAX_VALUE, 45)); answers.add(button); Design.add(p, button); // 화면에 항목 추가
+            button.setHorizontalAlignment(SwingConstants.LEFT); // 보기 왼쪽 정렬
+            button.setMaximumSize(new Dimension(Integer.MAX_VALUE, 45)); // 보기 버튼 높이
+            answers.add(button); // 정답 버튼 목록에 추가
+            Design.add(p, button); // 화면에 보기 추가
             String key = "answer" + i; int number = i;
-            getInputMap(WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke((char) ('1' + i)), key); // 값 저장
+            getInputMap(WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke((char) ('1' + i)), key); // 숫자 키와 보기 연결
             getActionMap().put(key, new AbstractAction() { @Override public void actionPerformed(ActionEvent e) { if (!locked && number < answers.size()) answers.get(number).doClick(0); } }); // 저장된 값 가져오기
         }
         feedback = Design.text("보기 또는 숫자 1~4로 답을 선택하세요. 선택하는 순간 시간이 기록됩니다.");
-        feedback.setRows(4); feedback.setMaximumSize(new Dimension(Integer.MAX_VALUE, 110)); Design.add(p, feedback); // 화면에 항목 추가
+        feedback.setRows(4); // 해설 표시 줄 수
+        feedback.setMaximumSize(new Dimension(Integer.MAX_VALUE, 110)); // 해설 영역 높이
+        Design.add(p, feedback); // 해설 영역 추가
         next = Design.primary(index + 1 == questions.size() ? "결과 보기" : "다음 문제 →", () -> {
             if (!saved) return;
             if (++index == questions.size()) { index--; stop(); app.finishQuiz(mode, correct, questions.size()); }
             else { render(); begin(); }
         });
         next.setEnabled(false); saveAgain = Design.button("저장 다시 시도", () -> retry.run()); saveAgain.setVisible(false); // 창 보이기 설정
-        Design.add(p, Design.row(next, saveAgain)); add(p); revalidate(); repaint(); // 화면에 항목 추가
+        Design.add(p, Design.row(next, saveAgain)); // 다음 문제와 저장 버튼 추가
+        add(p); // 문제 화면 추가
+        revalidate(); // 화면 배치 다시 계산
+        repaint(); // 화면 다시 표시
     }
     // 정답 확인하고 결과 저장
     void finish(String chosen) {
