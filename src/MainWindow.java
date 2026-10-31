@@ -22,29 +22,47 @@ class MainWindow extends JFrame {
     static final String[] TYPES = {"어휘", "본문", "문법"};
     // MainWindow 기능
     MainWindow(Path root, Database db, TextbookManager catalog) throws Exception {
-        super("English Sync"); this.db = db; this.catalog = catalog;
-        scores = new ScoreManager(root.resolve("local-data")); online = new OnlineService(root);
-        setSize(1100, 810); setMinimumSize(new Dimension(970, 700)); setLocationRelativeTo(null);
+        super("English Sync"); // 창 제목
+        this.db = db; // DB 저장
+        this.catalog = catalog; // 교과서 데이터 저장
+        scores = new ScoreManager(root.resolve("local-data")); // 점수 관리 준비
+        online = new OnlineService(root); // 나이스와 온라인 랭킹 준비
+        setSize(1100, 810); // 창 크기
+        setMinimumSize(new Dimension(970, 700)); // 최소 창 크기
+        setLocationRelativeTo(null); // 화면 가운데 배치
         setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
         // addWindowListener 기능
         addWindowListener(new WindowAdapter() {
             @Override public void windowClosing(WindowEvent e) { Design.attempt(() -> go(() -> { db.close(); dispose(); })); }
         });
-        login(false); setVisible(true);
-        String saved = db.autoLogin(); if (!saved.isEmpty()) enter(saved);
+        login(false); // 로그인 화면 표시
+        setVisible(true); // 창 보이기
+        String saved = db.autoLogin(); // 자동 로그인 정보 가져오기
+        if (!saved.isEmpty()) {
+            enter(saved); // 로그인 유지 중이면 메인으로 이동
+        }
     }
     // 퀴즈 중에 이동할 때 확인
     void go(Design.Action action) throws Exception {
         if (quiz != null && !quiz.finished && JOptionPane.showConfirmDialog(this,
                 "이미 푼 문제는 저장됩니다. 진행 중인 퀴즈를 나갈까요?", "학습 이동", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) return;
-        if (quiz != null) quiz.stop(); quiz = null; action.run();
+        if (quiz != null) {
+            quiz.stop(); // 진행 중인 타이머 정지
+        }
+        quiz = null; // 퀴즈 화면 정보 비우기
+        action.run(); // 선택한 화면으로 이동
     }
     // 화면 바꾸기
     void page(JPanel content, boolean nav) {
         JPanel root = new JPanel(new BorderLayout()); root.setBackground(Design.BG); // 화면 요소를 넣을 패널 생성
         JScrollPane scroll = new JScrollPane(new Design.View(content)); scroll.setBorder(null); scroll.getVerticalScrollBar().setUnitIncrement(18);
-        root.add(scroll, BorderLayout.CENTER); if (nav) root.add(sidebar(), BorderLayout.WEST); // 화면에 요소 추가
-        setContentPane(root); revalidate(); repaint();
+        root.add(scroll, BorderLayout.CENTER); // 가운데 내용 추가
+        if (nav) {
+            root.add(sidebar(), BorderLayout.WEST); // 왼쪽 메뉴 추가
+        }
+        setContentPane(root); // 현재 화면 교체
+        revalidate(); // 화면 배치 다시 계산
+        repaint(); // 화면 다시 표시
         SwingUtilities.invokeLater(() -> scroll.getViewport().setViewPosition(new Point(0, 0)));
     }
     // 왼쪽 메뉴 만들기
@@ -57,11 +75,18 @@ class MainWindow extends JFrame {
         }
         JPanel menu = Design.column(dday);
         List<Question> all = catalog.selected(profile, ""); Map<String, String[]> progress = db.progress(user);
-        int done = 0; for (Question q : all) if (solved(progress, q)) done++;
+        int done = 0; // 푼 문제 개수
+        for (Question q : all) { // 문제 하나씩 확인
+            if (solved(progress, q)) {
+                done++; // 푼 문제 개수 증가
+            }
+        }
         Design.add(menu, Design.bar(done, all.size())); // 화면에 요소 추가
         Design.add(menu, Design.text("전체 진행률 " + (all.isEmpty() ? 0 : done * 100 / all.size()) + "%")); // 화면에 요소 추가
         Design.add(menu, Design.button("대시보드", () -> go(this::dashboard))); // 화면에 요소 추가
-        for (String type : TYPES) Design.add(menu, Design.button(type + " 학습", () -> go(() -> study(type)))); // 화면에 요소 추가
+        for (String type : TYPES) { // 학습 유형 하나씩 확인
+            Design.add(menu, Design.button(type + " 학습", () -> go(() -> study(type)))); // 학습 버튼 추가
+        }
         Design.add(menu, Design.button("오답노트", () -> go(() -> mistakes("전체")))); // 화면에 요소 추가
         Design.add(menu, Design.button("실전 랭킹 테스트", () -> go(this::rankTest))); // 화면에 요소 추가
         Design.add(menu, Design.button("랭킹 보기", () -> go(() -> rankings(null)))); // 화면에 요소 추가
@@ -247,10 +272,27 @@ class MainWindow extends JFrame {
         page(p, true);
     }
     // 내 순위 찾기
-    static String myRank(List<String[]> rows, String id) { for (String[] r : rows) if (r[1].equals(id)) return r[0] + "위"; return "기록 없음"; }
+    static String myRank(List<String[]> rows, String id) { // 내 순위 찾기
+        for (String[] r : rows) { // 랭킹 하나씩 확인
+            if (r[1].equals(id)) {
+                return r[0] + "위"; // 내 순위 가져오기
+            }
+        }
+        return "기록 없음"; // 내 점수가 없을 때
+    }
     // 오답 종류별 개수 세기
     static int[] counts(List<String[]> rows) {
-        int[] c = new int[3]; for (String[] r : rows) c[r[1].equals("개념 미숙") ? 0 : r[1].equals("기초 암기 부족") ? 1 : 2]++; return c;
+        int[] c = new int[3]; // 오답 원인별 개수
+        for (String[] r : rows) { // 오답 하나씩 확인
+            if (r[1].equals("개념 미숙")) {
+                c[0]++; // 개념 미숙
+            } else if (r[1].equals("기초 암기 부족")) {
+                c[1]++; // 암기 부족
+            } else {
+                c[2]++; // 시간 초과
+            }
+        }
+        return c; // 오답 개수 가져오기
     }
     // 안 푼 문제부터 출제
     void study(String type) {
@@ -338,7 +380,12 @@ class MainWindow extends JFrame {
             status.setText("현재 표시: Supabase 온라인 기록 · 상위 50위와 내 순위");
             rankPreview.put(profile.scope(), "우리 학교 " + myRank(both.get(0), id) + " · 동일 출판사 " + myRank(both.get(1), id)); // 값 저장
         });
-        long pending = 0; for (String[] r : scores.all()) if (r[1].equals(user) && r[13].isEmpty()) pending++;
+        long pending = 0; // 아직 업로드하지 않은 기록 수
+        for (String[] r : scores.all()) { // 점수 하나씩 확인
+            if (r[1].equals(user) && r[13].isEmpty()) {
+                pending++; // 미전송 기록 증가
+            }
+        }
         Design.add(p, status); Design.add(p, tabs); // 화면에 요소 추가
         Design.add(p, Design.text("미전송 기록 " + pending + "개 · 업로드 전에는 온라인 랭킹에 반영되지 않습니다.\n수동 입력 학교는 이름이 같은 학교를 구분하지 못할 수 있어요. 실제 학교 검색을 권장합니다.")); // 화면에 요소 추가
         Design.add(p, Design.row(Design.button("온라인 순위 조회", refresh), Design.primary("내 미전송 기록 업로드", () -> {
