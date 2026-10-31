@@ -324,7 +324,20 @@ class MainWindow extends JFrame {
         if (!pending.isEmpty()) {
             list = pending; // 안 푼 문제 먼저 사용
         }
-        if (profile.cram()) list.sort(Comparator.comparing(q -> !q.star));
+        if (profile.cram()) { // 벼락치기 모드이면
+            List<Question> ordered = new ArrayList<>(); // 핵심 문제를 먼저 넣을 목록
+            for (Question q : list) {
+                if (q.star) {
+                    ordered.add(q); // 핵심 문제 먼저 추가
+                }
+            }
+            for (Question q : list) {
+                if (!q.star) {
+                    ordered.add(q); // 일반 문제 나중에 추가
+                }
+            }
+            list = ordered; // 정리한 문제 목록 사용
+        }
         if (list.isEmpty()) { // 문제가 없으면
             JOptionPane.showMessageDialog(this, "이 범위에는 " + type + " 문제가 없습니다.");
             return;
@@ -369,8 +382,15 @@ class MainWindow extends JFrame {
         JPanel p = Design.page("오답노트", context()); List<String[]> all = currentMistakes(); int[] c = counts(all);
         Design.add(p, Design.card(Design.row(new Design.Donut(c), Design.text("총 " + all.size() + "개 · 개념 미숙 " + c[0] + " · 기초 암기 부족 " + c[1] + " · 시간 초과 " + c[2])),
                 Design.text("풀이 시간에 따른 원인 추정입니다. 실제 원인과 다를 수 있어요. 평균은 같은 유형의 이전 응답을 기준으로 해요.")));
-        JPanel filters = Design.row(); for (String s : new String[]{"전체", "개념 미숙", "기초 암기 부족", "시간 초과"}) filters.add(Design.button(s, () -> mistakes(s))); Design.add(p, filters); // 화면에 항목 추가
-        Map<String, Question> map = new HashMap<>(); for (Question q : catalog.selected(profile, "")) map.put(q.id, q); // 값 저장
+        JPanel filters = Design.row(); // 오답 종류 버튼 공간
+        for (String s : new String[]{"전체", "개념 미숙", "기초 암기 부족", "시간 초과"}) {
+            filters.add(Design.button(s, () -> mistakes(s))); // 오답 종류 버튼 추가
+        }
+        Design.add(p, filters); // 오답 종류 버튼 표시
+        Map<String, Question> map = new HashMap<>(); // 문제 번호와 문제 연결
+        for (Question q : catalog.selected(profile, "")) { // 문제 하나씩 확인
+            map.put(q.id, q); // 문제 번호별 저장
+        }
         int shown = 0;
         for (String[] r : all) {
             if (!filter.equals("전체") && !r[1].equals(filter)) continue;
