@@ -1,3 +1,4 @@
+// SQLite 회원정보와 학습 기록 저장
 // 회원정보, 학습 진행률, 오답노트 저장
 import java.io.*;
 import java.nio.file.*;
@@ -12,10 +13,11 @@ class Database implements AutoCloseable {
     // 1. SQLite 연결 및 테이블 생성
     private final Connection con;
     private final Path session;
+    // Database 기능
     Database(Path data) throws Exception {
         Files.createDirectories(data); session = data.resolve("session.txt");
         Class.forName("org.sqlite.JDBC");
-        con = DriverManager.getConnection("jdbc:sqlite:" + data.resolve("englishsync.db"));
+        con = DriverManager.getConnection("jdbc:sqlite:" + data.resolve("englishsync.db")); // SQLite 연결
         run("PRAGMA foreign_keys=ON"); run("PRAGMA busy_timeout=5000");
         run("CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, hash TEXT NOT NULL, salt TEXT NOT NULL, token TEXT DEFAULT '', expires INTEGER DEFAULT 0, cloud_id TEXT DEFAULT '', cloud_token TEXT DEFAULT '')");
         run("CREATE TABLE IF NOT EXISTS settings (user TEXT PRIMARY KEY REFERENCES users(id), value TEXT NOT NULL)");
@@ -38,7 +40,7 @@ class Database implements AutoCloseable {
                 while (rs.next()) {
                     String[] row = new String[rs.getMetaData().getColumnCount()];
                     for (int i = 0; i < row.length; i++) row[i] = Objects.toString(rs.getString(i + 1), "");
-                    rows.add(row);
+                    rows.add(row); // 화면에 요소 추가
                 }
             }
             return rows;
@@ -91,8 +93,8 @@ class Database implements AutoCloseable {
         if (!Files.exists(session)) return "";
         List<String> lines = Files.readAllLines(session);
         if (lines.size() == 2) {
-            List<String[]> found = rows("SELECT id FROM users WHERE id=? AND token=? AND expires>?", lines.get(0), tokenHash(lines.get(1)), Instant.now().getEpochSecond());
-            if (!found.isEmpty()) return found.get(0)[0];
+            List<String[]> found = rows("SELECT id FROM users WHERE id=? AND token=? AND expires>?", lines.get(0), tokenHash(lines.get(1)), Instant.now().getEpochSecond()); // 값 가져오기
+            if (!found.isEmpty()) return found.get(0)[0]; // 값 가져오기
         }
         Files.deleteIfExists(session); return "";
     }
@@ -104,7 +106,7 @@ class Database implements AutoCloseable {
     // 저장된 설정 불러오기
     StudyProfile profile(String user) throws IOException {
         List<String[]> rows = rows("SELECT value FROM settings WHERE user=?", user);
-        return rows.isEmpty() ? new StudyProfile() : StudyProfile.unpack(rows.get(0)[0]);
+        return rows.isEmpty() ? new StudyProfile() : StudyProfile.unpack(rows.get(0)[0]); // 값 가져오기
     }
     // 학습 설정 저장
     void save(String user, StudyProfile p) throws IOException {
@@ -114,12 +116,12 @@ class Database implements AutoCloseable {
     // 문제별 진행 기록 불러오기
     Map<String, String[]> progress(String user) {
         Map<String, String[]> result = new HashMap<>();
-        for (String[] row : rows("SELECT qid,done,day FROM progress WHERE user=?", user)) result.put(row[0], row);
+        for (String[] row : rows("SELECT qid,done,day FROM progress WHERE user=?", user)) result.put(row[0], row); // 값 저장
         return result;
     }
     // 평균 풀이 시간 계산
     double average(String user, Question q) {
-        String[] r = rows("SELECT COALESCE(SUM(seconds),0),COALESCE(SUM(attempts),0) FROM progress WHERE user=? AND type=?", user, q.type).get(0);
+        String[] r = rows("SELECT COALESCE(SUM(seconds),0),COALESCE(SUM(attempts),0) FROM progress WHERE user=? AND type=?", user, q.type).get(0); // 값 가져오기
         return Double.parseDouble(r[1]) == 0 ? q.limit() / 2.0 : Double.parseDouble(r[0]) / Double.parseDouble(r[1]);
     }
     // 5. progress + mistakes 테이블: 문제 결과와 오답 저장
