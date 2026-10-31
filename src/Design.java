@@ -176,7 +176,7 @@ class Design {
             for (int i = 0; i < month[0].getDayOfWeek().getValue() % 7; i++) dates.add(new JLabel()); // 화면에 보여줄 글자 생성
             for (int i = 1; i <= month[0].lengthOfMonth(); i++) {
                 LocalDate date = month[0].withDayOfMonth(i); JButton b = button(String.valueOf(i), () -> { chosen[0] = date; dialog.dispose(); });
-                b.setEnabled(!date.isBefore(LocalDate.now()) && !date.isAfter(LocalDate.now().plusDays(10000))); dates.add(b); // 화면에 요소 추가
+                b.setEnabled(!date.isBefore(LocalDate.now()) && !date.isAfter(LocalDate.now().plusDays(10000))); dates.add(b); // 패널에 항목 추가
             }
             dates.revalidate(); dates.repaint(); dialog.pack(); // 화면 배치 다시 계산
         };
