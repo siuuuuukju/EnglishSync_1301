@@ -1,5 +1,4 @@
 // 로그인, 회원가입, 메인 화면과 화면 이동
-// 메인 화면, 로그인, 메뉴 이동 관리
 import java.awt.*;
 import java.awt.event.*;
 import java.nio.file.Path;
