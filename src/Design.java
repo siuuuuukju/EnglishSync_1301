@@ -146,10 +146,12 @@ class Design {
         wait.add(card(text(message))); // 안내 문구 추가
         wait.pack(); // 안내창 크기 맞추기
         wait.setLocationRelativeTo(owner); // 창 가운데 배치
-        new SwingWorker<T, Void>() {
-            @Override protected T doInBackground() throws Exception { return task.call(); }
+        SwingWorker<T, Void> worker = new SwingWorker<T, Void>() { // 오래 걸리는 작업
+            @Override protected T doInBackground() throws Exception {
+                return task.call(); // 다른 스레드에서 작업 실행
+            }
             @Override protected void done() {
-                wait.dispose();
+                wait.dispose(); // 대기창 닫기
                 try {
                     done.accept(get()); // 작업 결과 화면에 표시
                 } catch (Exception e) {
@@ -161,7 +163,12 @@ class Design {
                     }
                 }
             }
-        }.execute();
+        };
+        wait.addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override public void windowOpened(java.awt.event.WindowEvent e) {
+                worker.execute(); // 대기창이 열린 다음 검색 시작
+            }
+        });
         wait.setVisible(true); // 창 보이기 설정
     }
     // 날짜 선택 달력
