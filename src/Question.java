@@ -1,3 +1,4 @@
+// 영어 문제 정보와 정답 확인
 // 문제 종류 구분, 정답과 제한시간 관리
 import java.util.*;
 
@@ -5,6 +6,7 @@ import java.util.*;
 abstract class Question {
     final String id, book, unit, title, type, text, answer, explanation;
     final boolean star;
+    // Question 기능
     Question(String book, String[] r) {
         this.book = book; id = book + ":" + r[0]; unit = r[1]; title = r[2]; type = r[3];
         text = r[4]; answer = r[5]; explanation = r[6]; star = r[7].equals("*");
@@ -25,10 +27,10 @@ abstract class Question {
         List<String> others = new ArrayList<>();
         for (Question q : all)
             if (q.book.equals(book) && q.unit.equals(unit) && q.type.equals(type)
-                    && !q.answer.equals(answer) && !others.contains(q.answer)) others.add(q.answer);
-        Collections.shuffle(others);
+                    && !q.answer.equals(answer) && !others.contains(q.answer)) others.add(q.answer); // 화면에 요소 추가
+        Collections.shuffle(others); // 문제 순서 섞기
         List<String> result = new ArrayList<>(others.subList(0, Math.min(3, others.size())));
-        result.add(answer); Collections.shuffle(result);
+        result.add(answer); Collections.shuffle(result); // 화면에 요소 추가
         return result;
     }
     // 풀이 시간으로 오답 원인 구분
