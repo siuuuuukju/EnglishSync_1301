@@ -1,5 +1,4 @@
 // 문제풀이 화면과 정답 판별
-// 어휘, 본문, 문법 문제풀이 창
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.util.*;
